@@ -8,41 +8,27 @@
 // export default App
 
 // src/client/App.tsx
-import { useEffect, useState } from 'react';
-import io from 'socket.io-client';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import TestPage from './pages/TestPage.tsx';
+import LobbyPage from './pages/LobbyPage.tsx';
+import GamePage from './pages/GamePage.tsx';
 
-const socket = io('http://localhost:3001');
-
-function App() {
-  const [message, setMessage] = useState('');
-  const [response, setResponse] = useState('');
-
-  useEffect(() => {
-    socket.on('message', (msg) => {
-      setResponse(msg);
-    });
-
-    return () => {
-      socket.off('message');
-    };
-  }, []);
-
-  const sendMessage = () => {
-    socket.emit('message', message);
-  };
-
+export default function App() {
   return (
-    <div style={{ padding: 20 }}>
-      <h1>WebSocket Test</h1>
-      <input
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder="Type a message"
-      />
-      <button onClick={sendMessage}>Send</button>
-      <p><strong>Server:</strong> {response}</p>
-    </div>
+    <BrowserRouter>
+      <div style={{ padding: 12, borderBottom: '1px solid #ddd' }}>
+        <nav style={{ display: 'flex', gap: 12 }}>
+          <Link to="/test">Test</Link>
+          <Link to="/lobby">Lobby</Link>
+          <Link to="/room/player">Game</Link>
+        </nav>
+      </div>
+      <Routes>
+        <Route path="/test" element={<TestPage />} />
+        <Route path="/lobby" element={<LobbyPage />} />
+        <Route path=":room/:player" element={<GamePage />} />
+        <Route path="/" element={<LobbyPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
