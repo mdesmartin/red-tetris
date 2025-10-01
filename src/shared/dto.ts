@@ -32,6 +32,10 @@ export interface Game {
 }
 
 export interface Event {
+    gameId: string,
     type: eventType,
     winner?: Player,
+    column?: number, //Ranging from 0 to 9
+    rotation?: number, // 1 or -1 
+    coordinates: string //TBD by front requirements
 }
