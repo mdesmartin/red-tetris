@@ -1,73 +1,81 @@
-# React + TypeScript + Vite
+## FRONTEND :
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+#### PROGRESSION STEPS
 
-Currently, two official plugins are available:
+1/ I can play a game alone
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+2 / I can connect join a game room
 
-## React Compiler
+3 / I can connect in a game room with another player
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+4 / I can use socket.io bidirectionnal connexion with the server for one singleplayer game
 
-## Expanding the ESLint configuration
+5 / I can play a match with another player
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+#### USER JOURNEY
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1 / login page, username input
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+2 / home page, 2 buttons : single vs multi
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+3.1 / click on single -> Single player game room
+3.2 / click on multi multi, 2 buttons : join vs create
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+4.1 / click on join -> Game code input
+4.2 / click on create -> Game room (I can rename the room, see joined player, kick joinded player and start the game)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+5.1 / Single -> Classic tetris gameplay
+5.2 / Multi -> Specific multi rules, when you loose, display screen of remaining player.
+once only 1 player remaining, Winner message and display of all the losing player last frame. 2 Buttons: Home Page or Game room.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## BACKEND :
+
+#### PROGRESSION STEPS
+
+1 / I can see connected users
+
+2 / I can create game rooms for 1 to 8 players
+
+3 / I can use socket.io bidirectionnal connexion with the server for one singleplayer game
+
+4 / I can manage multiple match at the same time
+
+#### DATA STREAMS
+
+##### FRONT ONLY
+
+🔴 High-Frequency Updates (Real-Time Input)
+These are fast-changing events that need to be sent immediately or on a tight loop:
+
+- Player piece movement (left/right/down)
+- Rotation
+- Hard drop
+
+🔁 Update Strategy:
+
+- Event-driven (on input)
+
+##### FROM FRONT TO BACK
+
+🟡 Medium-Frequency Updates (Game Progression)
+These are things that happen every few seconds or when a piece is placed:
+
+- Lines cleared (+ added for multiplayer rules)
+- New piece generated
+- Board state
+
+🔁 Update Strategy:
+
+- Send when state changes
+- Possibly throttle to every 500ms or 1s if needed
+
+🟢 Low-Frequency / Event-Driven Updates
+Sent only when a major event occurs:
+
+- Player joined/left gameroom
+- Gameroom name change
+- Game start
+- Game over
+
+🔁 Update Strategy:
+Event-based only
