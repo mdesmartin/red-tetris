@@ -16,19 +16,21 @@ import GamePage from './pages/GamePage.tsx';
 export default function App() {
   return (
     <BrowserRouter>
-      <div style={{ padding: 12, borderBottom: '1px solid #ddd' }}>
-        <nav style={{ display: 'flex', gap: 12 }}>
-          <Link to="/test">Test</Link>
-          <Link to="/lobby">Lobby</Link>
-          <Link to="/room/player">Game</Link>
-        </nav>
-      </div>
-      <Routes>
+      <div className="bg-slate-900 text-slate-100 min-h-screen">
+        <div className="border-b border-slate-800">
+          <nav className="max-w-6xl mx-auto px-4 py-3 flex gap-4 text-sm">
+            <Link className="hover:underline" to="/test">Test</Link>
+            <Link className="hover:underline" to="/lobby">Lobby</Link>
+            <Link className="hover:underline" to="/room/player">Game</Link>
+          </nav>
+        </div>
+        <Routes>
         <Route path="/test" element={<TestPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
         <Route path=":room/:player" element={<GamePage />} />
         <Route path="/" element={<LobbyPage />} />
-      </Routes>
+        </Routes>
+      </div>
     </BrowserRouter>
   );
 }
