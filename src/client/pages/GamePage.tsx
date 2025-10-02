@@ -47,9 +47,19 @@ export default function GamePage() {
                 style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
               >
                 {cells.map((row, ri) =>
-                  row.map((cell, ci) => (
-                    <div key={`${ri}-${ci}`} className={cell ? 'bg-indigo-500' : 'bg-slate-900'} />
-                  ))
+                  row.map((cell, ci) => {
+                    const kindToClass: Record<string, string> = {
+                      I: 'bg-cyan-400',
+                      O: 'bg-yellow-400',
+                      T: 'bg-purple-500',
+                      S: 'bg-green-500',
+                      Z: 'bg-red-500',
+                      J: 'bg-blue-500',
+                      L: 'bg-orange-500',
+                    };
+                    const className = cell === 0 ? 'bg-slate-900' : kindToClass[String(cell)] ?? 'bg-indigo-500';
+                    return <div key={`${ri}-${ci}`} className={className} />;
+                  })
                 )}
               </div>
             </div>
@@ -91,7 +101,7 @@ export default function GamePage() {
           className="ml-2 text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600"
           onClick={() => {
             const newBoard = state.board.map((r) => [...r]);
-            if (newBoard.length) newBoard[0] = newBoard[0].map(() => 1);
+            if (newBoard.length) newBoard[0] = newBoard[0].map(() => 'I');
             dispatch({ type: 'SET_BOARD', board: newBoard });
           }}
         >

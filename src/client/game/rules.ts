@@ -40,7 +40,7 @@ export function merge(board: Board, piece: Piece): Board {
       const boardRow = piece.y + pieceRow;
       const boardCol = piece.x + pieceCol;
       if (boardRow >= 0 && boardRow < BOARD_ROWS && boardCol >= 0 && boardCol < BOARD_COLS) {
-        nextBoard[boardRow][boardCol] = 1;
+        nextBoard[boardRow][boardCol] = piece.kind;
       }
     }
   }

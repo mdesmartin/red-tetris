@@ -16,7 +16,7 @@ export function boardToCells(board: Board, activePiece: Piece): Board {
         boardCol >= 0 &&
         boardCol < renderGrid[0].length
       ) {
-        renderGrid[boardRow][boardCol] = 1;
+        renderGrid[boardRow][boardCol] = activePiece.kind;
       }
     }
   }
