@@ -6,30 +6,31 @@ import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
 export function setSocks(io: Server) {
 
    let rooms: { [id: string]: Room } = {};
- 
-    
-    io.on('connection', (socket) => {
+
+
+    io.on('connection', (socket: any) => {
       console.log('🟢 New client connected:', socket.id);
-    
+
 
       /// TESTING
-      socket.on('message', (msg) => {
+      socket.on('message', (msg: string) => {
         console.log('📨 Message received:', msg);
         socket.emit('message', `Server received: ${msg}`);
       });
-    
+
 
       /// LOBBY
 
       // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
       // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
-      socket.on('roomjoin', (roomId) => {
+      socket.on('roomjoin', (roomId: string) => {
         let room = rooms[roomId];
         if (!room) {
             room = {
                 id : roomId,
                 round: 0,
                 host: socket.id,
+                inGame: false,
                 playersId: [socket.id],
                 tetriminos: [],
                 playing: [socket.id]
@@ -47,7 +48,7 @@ export function setSocks(io: Server) {
 
       // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
       // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
-      socket.on('gamestart', (roomId) => {
+      socket.on('gamestart', (roomId: string) => {
         if (rooms[roomId].host !== socket.id) {
             socket.emit('error', "Only the room host can start the game");
             console.error('Non-host player tried to start the game in ' + roomId);
@@ -90,7 +91,7 @@ export function setSocks(io: Server) {
       // WHEN A PLAYER LOSES
       // IF THERE IS ONLY ONE PLAYER LEFT PLAYING,
       // A 'GAMEOVER' EVENT IS SENT TO EVERY PLAYER
-      socket.on('playerloss', (roomId) => {
+      socket.on('playerloss', (roomId: string) => {
         rooms[roomId].playing.filter(e => e !== socket.id)
         if (rooms[roomId].playing.length === 1) {
             for(let player of rooms[roomId].playersId) {
@@ -98,7 +99,7 @@ export function setSocks(io: Server) {
             }
         }
       })
-    
+
       socket.on('disconnect', () => {
         console.log('🔴 Client disconnected:', socket.id);
       });
