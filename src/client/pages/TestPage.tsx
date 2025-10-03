@@ -17,11 +17,11 @@ function TestPage() {
       setResponse(msg);
     });
 
-    socket.on('roomjoin', (room: Room) => {
+    socket.on('roomJoin', (room: Room) => {
       setPlayers(room.playersId.join())
     })
 
-    socket.on('gamestart', (tetrominos: TetrominoKind[]) => {
+    socket.on('gameStart', (tetrominos: TetrominoKind[]) => {
       setTetrominos(tetrominos.join())
     })
 
@@ -35,12 +35,13 @@ function TestPage() {
   };
 
   function joinTest() {
-    socket.emit('roomjoin', roomId);
+    console.log("Joining " + roomId)
+    socket.emit('roomJoin', roomId);
   }
 
   function startTest() {
     console.log("Starting: " + roomId)
-    socket.emit('gamestart', roomId)
+    socket.emit('gameStart', roomId)
   }
 
   return (
