@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
-import { getRandomPieceArray } from './utils';
-import { Room, Spectrum, Penalty } from '../shared/DTO';
+import { getRandomPieceArray } from './utils.ts';
+import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
 
 // WebSocket setup
 export function setSocks(io: Server) {

@@ -1,4 +1,4 @@
-import { Board, TetrominoKind } from "../client/game";
+import type { Board, TetrominoKind } from "../client/game/types.ts";
 
 export interface Room {
     id: string, 
