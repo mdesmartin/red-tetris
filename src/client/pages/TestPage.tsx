@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
+import { Room } from '../../shared/DTO';
+import { TetrominoKind } from '../game';
 
 const socket = io('http://localhost:3001');
 
@@ -7,6 +9,7 @@ function TestPage() {
   const [message, setMessage] = useState('');
   const [roomId, setRoomId] = useState('');
   const [players, setPlayers] = useState('');
+  const [tetrominos, setTetrominos] = useState('');
   const [response, setResponse] = useState('');
 
   useEffect(() => {
@@ -14,8 +17,12 @@ function TestPage() {
       setResponse(msg);
     });
 
-    socket.on('roomjoin', (room) => {
-      setPlayers(room.players.join())
+    socket.on('roomjoin', (room: Room) => {
+      setPlayers(room.playersId.join())
+    })
+
+    socket.on('gamestart', (tetrominos: TetrominoKind[]) => {
+      setTetrominos(tetrominos.join())
     })
 
     return () => {
@@ -31,6 +38,11 @@ function TestPage() {
     socket.emit('roomjoin', roomId);
   }
 
+  function startTest() {
+    console.log("Starting: " + roomId)
+    socket.emit('gamestart', roomId)
+  }
+
   return (
     <div style={{ padding: 20 }}>
       <div className='m-6'>
@@ -40,7 +52,7 @@ function TestPage() {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Type a message"
         />
-        <button onClick={sendMessage}>Send</button>
+        <button className='bg-blue-500 p-2 rounded-lg' onClick={sendMessage}>Send</button>
         <p><strong>Server:</strong> {response}</p>
       </div>
       <div className='m-6'>
@@ -50,9 +62,16 @@ function TestPage() {
           onChange={(e) => setRoomId(e.target.value)}
           placeholder="Type a room id"
         />
-        <button onClick={joinTest}>Test Join Room</button>
+        <button className='bg-blue-500 p-2 rounded-lg' onClick={joinTest}>Test Join Room</button>
         <div className='m-2'>
           Players : {players}
+        </div>
+      </div>
+      <div className='m-6'>
+        <h1>Start Game Test</h1>
+        <button className='bg-blue-500 p-2 rounded-lg'onClick={startTest}>Test Start Game</button>
+        <div className='m-2'>
+          Tetronimos : {tetrominos}
         </div>
       </div>
     </div>

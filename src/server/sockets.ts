@@ -53,8 +53,10 @@ export function setSocks(io: Server) {
             console.error('Non-host player tried to start the game in ' + roomId);
         }
         else {
+            console.log("WE HERE")
             rooms[roomId].tetriminos = getRandomPieceArray();
-            for(let player in rooms[roomId].playersId) {
+            for(let player of rooms[roomId].playersId) {
+                console.log("Sending to " + player)
                 socket.to(player).emit('gamestart', rooms[roomId].tetriminos)
             }
 
@@ -66,7 +68,7 @@ export function setSocks(io: Server) {
       // WHEN A TETRIMINO IS PLACED
       // A SPECTRUM OF IS BOARD IS SENT TO EVERY OTHER PLAYER
       socket.on('placement', (spectrum: Spectrum)=> {
-        for(let player in rooms[spectrum.roomId].playersId) {
+        for(let player of rooms[spectrum.roomId].playersId) {
             if (player !== socket.id) {
                 socket.to(player).emit('spectrum', spectrum)
             }
@@ -76,7 +78,7 @@ export function setSocks(io: Server) {
       // WHEN A PLAYER CLEARS A LINE
       // A PENALTY EVENT IS SEND TO THE OTHER PLAYERS OF THE ROOM
       socket.on('lineclear', (penalty: Penalty) => {
-        for(let player in rooms[penalty.roomId].playersId) {
+        for(let player of rooms[penalty.roomId].playersId) {
             if (player !== socket.id) {
                 socket.to(player).emit('penalty', penalty)
             }
@@ -91,7 +93,7 @@ export function setSocks(io: Server) {
       socket.on('playerloss', (roomId) => {
         rooms[roomId].playing.filter(e => e !== socket.id)
         if (rooms[roomId].playing.length === 1) {
-            for(let player in rooms[roomId].playersId) {
+            for(let player of rooms[roomId].playersId) {
                 socket.to(player).emit('gameover', rooms[roomId].playing[0])
             }
         }
