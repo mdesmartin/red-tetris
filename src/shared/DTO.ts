@@ -5,7 +5,8 @@ export interface Room {
     host: string,
     round: number,
     playersId: string[],
-    tetriminos: TetrominoKind[];
+    playersUsernames: string[],
+    tetriminos: TetrominoKind[],
     inGame: boolean,
     playing: string[], //List of user id that are not eliminated
 }

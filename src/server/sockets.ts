@@ -1,12 +1,17 @@
 import { Server } from 'socket.io';
-import { getRandomPiece, getRandomPieceArray } from './utils.ts';
+import { getRandomPieceArray } from './utils.ts';
 import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
-import { TetrominoKind } from '../client/game/types.ts';
+import type { TetrominoKind } from '../client/game/types.ts';
 
 interface Player {
   id: string, 
   currentRoom: string,
   tetrominoIndex: number
+}
+
+interface JoinRoomInput {
+  roomId: string, 
+  username: string
 }
 
 // WebSocket setup
@@ -31,7 +36,7 @@ export function setSocks(io: Server) {
 
     // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
     // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
-    socket.on('roomJoin', (roomId: string) => {
+    socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
       let room = rooms[roomId];
       if (!room) {
           room = {
@@ -39,6 +44,7 @@ export function setSocks(io: Server) {
               round: 0,
               host: socket.id,
               inGame: false,
+              playersUsernames: [username],
               playersId: [socket.id],
               tetriminos: [],
               playing: [socket.id]
@@ -48,9 +54,12 @@ export function setSocks(io: Server) {
       }
       else {
         if (!room.inGame) {
-          room.playersId.push(socket.id)
-          room.playing.push(socket.id)
-          players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+          if(!room.playersId.includes(socket.id)) {
+            room.playersId.push(socket.id)
+            room.playing.push(socket.id)
+            room.playersUsernames.push(username)
+            players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+          }
         }
       }
       socket.emit('roomJoin', room);

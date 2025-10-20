@@ -1,17 +1,8 @@
-// function App() {
-
-//   return (
-//     <div className="w-full flex justify-center text-white bg-blue-900">HELLO THERE</div>
-//   )
-// }
-
-// export default App
-
-// src/client/App.tsx
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import TestPage from './pages/TestPage.tsx';
-import LobbyPage from './pages/LobbyPage.tsx';
+// import TestPage from './pages/TestPage.tsx';
+import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
+import LobbyPage from './pages/LobbyPage.tsx';
 
 export default function App() {
   return (
@@ -25,10 +16,11 @@ export default function App() {
           </nav>
         </div>
         <Routes>
-        <Route path="/test" element={<TestPage />} />
+        {/* <Route path="/test" element={<TestPage />} /> */}
         <Route path="/lobby" element={<LobbyPage />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path=":room/:player" element={<GamePage />} />
-        <Route path="/" element={<LobbyPage />} />
+        <Route path="/" element={<HomePage />} />
         </Routes>
       </div>
     </BrowserRouter>
