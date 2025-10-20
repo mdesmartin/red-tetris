@@ -5,6 +5,7 @@ import type { TetrominoKind } from '../client/game/types.ts';
 
 interface Player {
   id: string, 
+  username: string,
   currentRoom: string,
   tetrominoIndex: number
 }
@@ -63,14 +64,14 @@ export function setSocks(io: Server) {
           }
           rooms[roomId] = room;
           tetrominos[roomId] = getRandomPieceArray();
-          players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
       }
       else {
         if(!room.playersId.includes(socket.id)) {
           room.playersId.push(socket.id)
           room.playing.push(socket.id)
           room.playersUsernames.push(username)
-          players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
         }
       }
       socket.emit('roomJoin', room);
@@ -78,6 +79,20 @@ export function setSocks(io: Server) {
         io.to(player).emit('roomJoin', room);
       }
     });
+
+    socket.on('leaveRoom', ({ roomId, username }: JoinRoomInput) => {
+      let room = rooms[roomId];
+      if (room) {
+        room.playersId = room.playersId.filter(e => e !== socket.id)
+        room.playersUsernames = room.playersUsernames.filter(e => e !== username)
+        room.playing = room.playing.filter(e => e !== socket.id)
+        if (room.host === socket.id)
+          room.host = room.playersId[0];
+        for (let player of rooms[roomId].playersId) {
+          io.to(player).emit('roomJoin', room);
+        }
+      }
+    })
 
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
@@ -130,6 +145,17 @@ export function setSocks(io: Server) {
 
     socket.on('disconnect', () => {
       console.log('🔴 Client disconnected:', socket.id);
+      for(let roomId in rooms) {
+        if (rooms[roomId].playersId.includes(socket.id)) {
+          rooms[roomId].playersId = rooms[roomId].playersId.filter(e => e !== socket.id);
+          rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id);
+          rooms[roomId].playersUsernames = rooms[roomId].playersUsernames.filter(e => e !== players[socket.id].username);
+          if (rooms[roomId].host === socket.id) 
+            rooms[roomId].host = rooms[roomId].playersId[0];
+          for(let player of rooms[roomId].playersId) 
+            io.to(player).emit('roomJoin', rooms[roomId])
+        }
+      }
     });
   });
 }
