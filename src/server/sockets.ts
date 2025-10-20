@@ -82,10 +82,10 @@ export function setSocks(io: Server) {
     // A SPECTRUM OF IS BOARD IS SENT TO EVERY OTHER PLAYER
     socket.on('spectrum', (spectrum: Spectrum)=> {
       for(let player of rooms[spectrum.roomId].playersId) {
-          if (player !== socket.id) {
+          if (player !== socket.id)
               io.to(player).emit('spectrum', spectrum)
-              io.to(player).emit('tetronimo', pieces[players[player].tetrominoIndex])
-          }
+          else
+            io.to(player).emit('tetronimo', pieces[players[player].tetrominoIndex])
       }
     })
 

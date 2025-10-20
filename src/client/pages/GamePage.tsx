@@ -73,7 +73,7 @@ export default function GamePage() {
             </div>
           )}
         </section>
-        { !soloGame ? (
+        { !soloGame &&
           <aside className="bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
             <h2 className="text-sm text-slate-300 mb-3">Opponents</h2>
             <div className="space-y-4 overflow-auto pr-2">
@@ -96,7 +96,7 @@ export default function GamePage() {
               ))}
             </div>
           </aside>
-        ) : (<div></div>) }
+        }
       </main>
 
       <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-slate-400 flex items-center justify-between">
