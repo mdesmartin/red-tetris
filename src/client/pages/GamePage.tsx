@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useMemo, useReducer, useEffect } from 'react';
 import { GRAVITY_MS, createInitialState, gameReducer } from '../game/index.ts';
 import { boardToCells } from '../mappers/boardToCells.ts';
@@ -15,6 +15,9 @@ export default function GamePage() {
   const initial = useMemo(() => createInitialState(queue), [queue]);
   const [state, dispatch] = useReducer(gameReducer, initial);
   useKeyboard(dispatch);
+
+  const location = useLocation();
+  const { soloGame } = location.state || {};
 
   // gravity tick
   useEffect(() => {
@@ -70,29 +73,30 @@ export default function GamePage() {
             </div>
           )}
         </section>
-
-        <aside className="bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
-          <h2 className="text-sm text-slate-300 mb-3">Opponents</h2>
-          <div className="space-y-4 overflow-auto pr-2">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx}>
-                <div className="text-xs text-slate-400 mb-1">Opponent {idx + 1}</div>
-                <div className="w-full">
-                  <div className="aspect-[1/2] max-w-full" style={{ height: '160px' }}>
-                    <div
-                      className="grid gap-px bg-slate-700 h-full w-full"
-                      style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
-                    >
-                      {Array.from({ length: 200 }).map((__, j) => (
-                        <div key={j} className="bg-slate-900" />
-                      ))}
+        { !soloGame &&
+          <aside className="bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
+            <h2 className="text-sm text-slate-300 mb-3">Opponents</h2>
+            <div className="space-y-4 overflow-auto pr-2">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx}>
+                  <div className="text-xs text-slate-400 mb-1">Opponent {idx + 1}</div>
+                  <div className="w-full">
+                    <div className="aspect-[1/2] max-w-full" style={{ height: '160px' }}>
+                      <div
+                        className="grid gap-px bg-slate-700 h-full w-full"
+                        style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
+                      >
+                        {Array.from({ length: 200 }).map((__, j) => (
+                          <div key={j} className="bg-slate-900" />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </aside>
+              ))}
+            </div>
+          </aside>
+        }
       </main>
 
       <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-slate-400 flex items-center justify-between">

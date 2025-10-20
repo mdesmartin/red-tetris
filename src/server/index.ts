@@ -4,6 +4,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { setSocks } from './sockets.ts';
 
 
 const app = express();
@@ -22,20 +23,8 @@ const __dirname = path.dirname(__filename);
 
 app.use(express.static(path.join(__dirname, '../../dist')));
 
-
 // WebSocket setup
-io.on('connection', (socket) => {
-  console.log('🟢 New client connected:', socket.id);
-
-  socket.on('message', (msg) => {
-    console.log('📨 Message received:', msg);
-    socket.emit('message', `Server received: ${msg}`);
-  });
-
-  socket.on('disconnect', () => {
-    console.log('🔴 Client disconnected:', socket.id);
-  });
-});
+setSocks(io);
 
 httpServer.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);

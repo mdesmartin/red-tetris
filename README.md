@@ -1,81 +1,74 @@
-## FRONTEND :
+## DATA STREAMS
 
-#### PROGRESSION STEPS
+### CLIENT PERSPECTIVE
 
-1/ I can play a game alone
+#### DTOs
 
-2 / I can connect join a game room
+export interface Room {
+id: string,
+host: string,
+round: number,
+playersId: string[],
+tetriminos: TetrominoKind[];
+inGame: boolean,
+playing: string[], //List of user id that are not eliminated
+}
 
-3 / I can connect in a game room with another player
+export interface Spectrum {
+roomId: string,
+playerId: string,
+board: Board
+}
 
-4 / I can use socket.io bidirectionnal connexion with the server for one singleplayer game
+export interface Penalty {
+roomId: string,
+origin: string,
+amount: number
+}
 
-5 / I can play a match with another player
+type TetrominoKind = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
 
-#### USER JOURNEY
+export type Cell = 0 | TetrominoKind;
 
-1 / login page, username input
+export type Board = Cell[][];
 
-2 / home page, 2 buttons : single vs multi
+#### SOCKETs
 
-3.1 / click on single -> Single player game room
-3.2 / click on multi multi, 2 buttons : join vs create
+**socket.emit**
+**Data send to backend**
 
-4.1 / click on join -> Game code input
-4.2 / click on create -> Game room (I can rename the room, see joined player, kick joinded player and start the game)
+1. 'roomJoin'
+   object to send -> roomId:string
 
-5.1 / Single -> Classic tetris gameplay
-5.2 / Multi -> Specific multi rules, when you loose, display screen of remaining player.
-once only 1 player remaining, Winner message and display of all the losing player last frame. 2 Buttons: Home Page or Game room.
+2. 'gameStart'
+   object to send -> roomId:string
 
-## BACKEND :
+3. 'spectrum'
+   object to send -> spectrum: Spectrum
 
-#### PROGRESSION STEPS
+4. 'lineClear'
+   object to send -> penalty: Penalty
 
-1 / I can see connected users
+5. 'playerLoss'
+   object to send -> roomId:string
 
-2 / I can create game rooms for 1 to 8 players
+**socket.on**
+**Data received from backend**
 
-3 / I can use socket.io bidirectionnal connexion with the server for one singleplayer game
+1. 'roomJoin'
+   data received -> room:Room
 
-4 / I can manage multiple match at the same time
+2. 'gameStart'
+   data received -> tetriminos: TetrominoKind[]
 
-#### DATA STREAMS
+3. 'spectrum'
+   data received -> spectrum: Spectrum
 
-##### FRONT ONLY
+4. 'tetronimo'
+   data received -> tetronimo: TetronimoKind
 
-🔴 High-Frequency Updates (Real-Time Input)
-These are fast-changing events that need to be sent immediately or on a tight loop:
+4. 'penalty'
+   data received -> penalty: Penalty
 
-- Player piece movement (left/right/down)
-- Rotation
-- Hard drop
-
-🔁 Update Strategy:
-
-- Event-driven (on input)
-
-##### FROM FRONT TO BACK
-
-🟡 Medium-Frequency Updates (Game Progression)
-These are things that happen every few seconds or when a piece is placed:
-
-- Lines cleared (+ added for multiplayer rules)
-- New piece generated
-- Board state
-
-🔁 Update Strategy:
-
-- Send when state changes
-- Possibly throttle to every 500ms or 1s if needed
-
-🟢 Low-Frequency / Event-Driven Updates
-Sent only when a major event occurs:
-
-- Player joined/left gameroom
-- Gameroom name change
-- Game start
-- Game over
-
-🔁 Update Strategy:
-Event-based only
+5. 'gameOver'
+   data received -> winnerId: string

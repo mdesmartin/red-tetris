@@ -1,0 +1,120 @@
+import { Server } from 'socket.io';
+import { getRandomPieceArray } from './utils.ts';
+import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
+import type { TetrominoKind } from '../client/game/types.ts';
+
+interface Player {
+  id: string, 
+  currentRoom: string,
+  tetrominoIndex: number
+}
+
+interface JoinRoomInput {
+  roomId: string, 
+  username: string
+}
+
+// WebSocket setup
+export function setSocks(io: Server) {
+
+  let rooms: { [id: string]: Room } = {};
+  let players: { [id: string]: Player } = {}
+  let pieces: TetrominoKind[] = getRandomPieceArray();
+ 
+  io.on('connection', (socket: any) => {
+    console.log('🟢 New client connected:', socket.id);
+
+
+    /// TESTING
+    socket.on('message', (msg: string) => {
+      console.log('📨 Message received:', msg);
+      socket.emit('message', `Server received: ${msg}`);
+    });
+
+
+    /// LOBBY
+
+    // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
+    // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
+    socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
+      let room = rooms[roomId];
+      if (!room) {
+          room = {
+              id : roomId,
+              round: 0,
+              host: socket.id,
+              inGame: false,
+              playersUsernames: [username],
+              playersId: [socket.id],
+              tetriminos: [],
+              playing: [socket.id]
+          }
+          rooms[roomId] = room;
+          players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+      }
+      else {
+        if (!room.inGame) {
+          if(!room.playersId.includes(socket.id)) {
+            room.playersId.push(socket.id)
+            room.playing.push(socket.id)
+            room.playersUsernames.push(username)
+            players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
+          }
+        }
+      }
+      socket.emit('roomJoin', room);
+    });
+
+    // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
+    // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
+    socket.on('gameStart', (roomId: string) => {
+
+      rooms[roomId].tetriminos = [pieces[0]];
+      for(let player of rooms[roomId].playersId) {
+          io.to(player).emit('gameStart', rooms[roomId].tetriminos)
+          players[player].tetrominoIndex = 1;
+      }
+    })
+
+    // GAMEPLAY
+
+    // WHEN A TETRIMINO IS PLACED
+    // A SPECTRUM OF IS BOARD IS SENT TO EVERY OTHER PLAYER
+    socket.on('spectrum', (spectrum: Spectrum)=> {
+      for(let player of rooms[spectrum.roomId].playersId) {
+          if (player !== socket.id)
+              io.to(player).emit('spectrum', spectrum)
+          else
+            io.to(player).emit('tetronimo', pieces[players[player].tetrominoIndex])
+      }
+    })
+
+    // WHEN A PLAYER CLEARS A LINE
+    // A PENALTY EVENT IS SEND TO THE OTHER PLAYERS OF THE ROOM
+    socket.on('lineClear', (penalty: Penalty) => {
+      for(let player of rooms[penalty.roomId].playersId) {
+          if (player !== socket.id) {
+              io.to(player).emit('penalty', penalty)
+          }
+      }
+    })
+
+    // GAME END
+
+    // WHEN A PLAYER LOSES
+    // IF THERE IS ONLY ONE PLAYER LEFT PLAYING,
+    // A 'GAMEOVER' EVENT IS SENT TO EVERY PLAYER
+    socket.on('playerLoss', (roomId: string) => {
+      rooms[roomId].playing.filter(e => e !== socket.id)
+      if (rooms[roomId].playing.length === 1) {
+          for(let player of rooms[roomId].playersId) {
+              io.to(player).emit('gameOver', rooms[roomId].playing[0])
+          }
+      }
+    })
+
+    socket.on('disconnect', () => {
+      console.log('🔴 Client disconnected:', socket.id);
+    });
+  });
+}
