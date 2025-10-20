@@ -12,14 +12,14 @@ export default function App() {
           <nav className="max-w-6xl mx-auto px-4 py-3 flex gap-4 text-sm">
             <Link className="hover:underline" to="/test">Test</Link>
             <Link className="hover:underline" to="/lobby">Lobby</Link>
-            <Link className="hover:underline" to="/room/player">Game</Link>
+            <Link className="hover:underline" to="/roomId/username">Game</Link>
           </nav>
         </div>
         <Routes>
         {/* <Route path="/test" element={<TestPage />} /> */}
-        <Route path="/lobby" element={<LobbyPage />} />
+        <Route path=":roomId/:username" element={<LobbyPage />} />
         <Route path="/home" element={<HomePage />} />
-        <Route path=":room/:player" element={<GamePage />} />
+        <Route path="/game" element={<GamePage />} />
         <Route path="/" element={<HomePage />} />
         </Routes>
       </div>

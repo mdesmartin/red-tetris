@@ -34,6 +34,19 @@ export function setSocks(io: Server) {
 
     /// LOBBY
 
+    //WHEN A PLAYER IS JOINING OR CREATING A ROOM
+    //CHECK TO SEE IF THERE IS NO PLAYER WITH THE SAME USERNAME IF THE ROOM EXISTS
+
+    socket.on('checkUsername', ({ roomId, username }: JoinRoomInput) => {
+      let room = rooms[roomId];
+      if (room && room.playersUsernames.includes(username)) {
+        socket.emit('cannotJoin');
+      }
+      else {
+        socket.emit('canJoin');
+      }
+    })
+
     // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
     // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
     socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
@@ -53,16 +66,17 @@ export function setSocks(io: Server) {
           players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
       }
       else {
-        if (!room.inGame) {
-          if(!room.playersId.includes(socket.id)) {
-            room.playersId.push(socket.id)
-            room.playing.push(socket.id)
-            room.playersUsernames.push(username)
-            players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
-          }
+        if(!room.playersId.includes(socket.id)) {
+          room.playersId.push(socket.id)
+          room.playing.push(socket.id)
+          room.playersUsernames.push(username)
+          players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
         }
       }
       socket.emit('roomJoin', room);
+      for (let player of rooms[room.id].playersId) {
+        io.to(player).emit('roomJoin', room);
+      }
     });
 
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON

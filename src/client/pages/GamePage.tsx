@@ -10,7 +10,6 @@ type RouteParams = {
 };
 
 export default function GamePage() {
-  const { room, player } = useParams<RouteParams>();
   const queue = useMemo(() => ['T', 'L', 'O', 'I', 'S', 'Z', 'J'] as const, []);
   const initial = useMemo(() => createInitialState(queue), [queue]);
   const [state, dispatch] = useReducer(gameReducer, initial);

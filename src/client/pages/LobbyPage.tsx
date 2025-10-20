@@ -1,35 +1,31 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Room } from '../../shared/DTO';
 import { socket } from '../socket';
 import { useEffect, useState } from 'react';
 
-type LobbyPageProps = {
-    username: string,
-    roomId: string
-}
+type RouteParams = {
+  roomId: string;
+  username: string;
+};
 
 export default function LobbyPage() {    
-    const location = useLocation();
-    const { roomId, username }: LobbyPageProps = location.state;
+    const { roomId, username } = useParams<RouteParams>();
     const [isAdmin, setIsAdmin] = useState(false);
     const [playersUsernames, setPlayersUsernames] = useState<string[]>([]);
 
     useEffect(() => {
-    // Emit once when the component mounts
-    socket.emit('roomJoin', { roomId, username });
+        socket.emit('roomJoin', { roomId, username });
 
-    // Listen for updates from the server
-    socket.on('roomJoin', (room: Room) => {
-      console.log('Room joined:', room);
-      if (room.host === socket.id)
-        setIsAdmin(true);
-      setPlayersUsernames(room.playersUsernames);
-    });
+        socket.on('roomJoin', (room: Room) => {
+        console.log('Room joined:', room);
+        if (room.host === socket.id)
+            setIsAdmin(true);
+        setPlayersUsernames(room.playersUsernames);
+        });
 
-    // Cleanup listener when unmounting
-    return () => {
-      socket.off('roomJoin');
-    };
+        return () => {
+        socket.off('roomJoin');
+        };
     }, [roomId, username]);
 
     // navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
