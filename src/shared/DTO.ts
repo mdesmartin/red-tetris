@@ -1,4 +1,4 @@
-import type { Board, TetrominoKind } from "../client/game/types.ts";
+import type { Board } from "../client/game/types.ts";
 
 export interface Room {
     id: string,
@@ -6,7 +6,6 @@ export interface Room {
     round: number,
     playersId: string[],
     playersUsernames: string[],
-    tetriminos: TetrominoKind[],
     inGame: boolean,
     playing: string[], //List of user id that are not eliminated
 }

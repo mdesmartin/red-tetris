@@ -13,7 +13,7 @@ export function getRandomPiece() {
 export function getRandomPieceArray() {
   let array: TetrominoKind[] = [];
 
-  for(let i = 0;i < 500; i++) {
+  for(let i = 0;i < 200; i++) {
     array.push(getRandomPiece());
   }
   return (array)

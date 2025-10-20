@@ -19,7 +19,7 @@ export function setSocks(io: Server) {
 
   let rooms: { [id: string]: Room } = {};
   let players: { [id: string]: Player } = {}
-  let pieces: TetrominoKind[] = getRandomPieceArray();
+  let tetrominos: { [roomId: string]: TetrominoKind[]} = {}
  
   io.on('connection', (socket: any) => {
     console.log('🟢 New client connected:', socket.id);
@@ -59,10 +59,10 @@ export function setSocks(io: Server) {
               inGame: false,
               playersUsernames: [username],
               playersId: [socket.id],
-              tetriminos: [],
               playing: [socket.id]
           }
           rooms[roomId] = room;
+          tetrominos[roomId] = getRandomPieceArray();
           players[socket.id] = { id: socket.id, currentRoom: roomId, tetrominoIndex: 0}
       }
       else {
@@ -82,10 +82,8 @@ export function setSocks(io: Server) {
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
     socket.on('gameStart', (roomId: string) => {
-
-      rooms[roomId].tetriminos = [pieces[0]];
       for(let player of rooms[roomId].playersId) {
-          io.to(player).emit('gameStart', rooms[roomId].tetriminos)
+          io.to(player).emit('gameStart', tetrominos[roomId][0])
           players[player].tetrominoIndex = 1;
       }
     })
@@ -98,8 +96,11 @@ export function setSocks(io: Server) {
       for(let player of rooms[spectrum.roomId].playersId) {
           if (player !== socket.id)
               io.to(player).emit('spectrum', spectrum)
-          else
-            io.to(player).emit('tetronimo', pieces[players[player].tetrominoIndex])
+          else {
+            if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length)
+              tetrominos[spectrum.roomId].push(...getRandomPieceArray())
+            io.to(player).emit('tetronimo', tetrominos[spectrum.roomId][players[player].tetrominoIndex])
+          }
       }
     })
 
