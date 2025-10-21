@@ -1,13 +1,8 @@
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useMemo, useReducer, useEffect } from 'react';
 import { GRAVITY_MS, createInitialState, gameReducer } from '../game/index.ts';
 import { boardToCells } from '../mappers/boardToCells.ts';
 import { useKeyboard } from '../hooks/useKeyboard.ts';
-
-type RouteParams = {
-  room: string;
-  player: string;
-};
 
 export default function GamePage() {
   const queue = useMemo(() => ['T', 'L', 'O', 'I', 'S', 'Z', 'J'] as const, []);

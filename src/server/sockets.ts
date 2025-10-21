@@ -114,7 +114,7 @@ export function setSocks(io: Server) {
           else {
             if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length)
               tetrominos[spectrum.roomId].push(...getRandomPieceArray())
-            io.to(player).emit('tetronimo', tetrominos[spectrum.roomId][players[player].tetrominoIndex])
+            socket.emit('tetronimo', tetrominos[spectrum.roomId][players[player].tetrominoIndex])
           }
       }
     })
