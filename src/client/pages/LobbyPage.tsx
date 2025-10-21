@@ -3,7 +3,7 @@ import { Room } from '../../shared/DTO';
 import { socket } from '../socket';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { TetrominoKind } from '../game';
+import { TetrominoKind } from '../game/types';
 
 type RouteParams = {
   roomId: string;

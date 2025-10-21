@@ -1,10 +1,8 @@
-// Pure gameplay rules using geometry helpers
-import { BOARD_COLS, BOARD_ROWS } from './constants.ts';
-import { getRotatedShape } from './geometry.ts';
-import type { Board, Piece } from './types.ts';
+import { BOARD_COLS, BOARD_ROWS, SHAPES, WALL_KICKS } from './constants.ts';
+import type { Board, Piece, Rotation } from './types.ts';
 
 export function collides(board: Board, piece: Piece): boolean {
-  const rotatedShapeMatrix = getRotatedShape(piece.kind, piece.rotation);
+  const rotatedShapeMatrix = SHAPES[piece.kind][piece.rotation];
   for (let pieceRow = 0; pieceRow < 4; pieceRow++) {
     for (let pieceCol = 0; pieceCol < 4; pieceCol++) {
       if (!rotatedShapeMatrix[pieceRow][pieceCol]) continue;
@@ -26,13 +24,32 @@ export function move(board: Board, piece: Piece, direction: 'left'|'right'|'down
 }
 
 export function rotate(board: Board, piece: Piece, direction: 'cw'|'ccw' = 'cw'): Piece {
+  if (piece.kind === 'O') return piece;
+
   const clockwiseSteps = direction === 'cw' ? 1 : 3;
-  const rotatedCandidate: Piece = { ...piece, rotation: ((piece.rotation + clockwiseSteps) % 4) as 0|1|2|3 };
-  return collides(board, rotatedCandidate) ? piece : rotatedCandidate;
+  const newRotation = ((piece.rotation + clockwiseSteps) % 4) as Rotation;
+
+  const kickKey = `${piece.rotation}->${newRotation}`;
+  const kicks = WALL_KICKS[piece.kind][kickKey] || [[0, 0]];
+
+  for (const [kickX, kickY] of kicks) {
+    const candidate: Piece = {
+      ...piece,
+      rotation: newRotation,
+      x: piece.x + kickX,
+      y: piece.y + kickY,
+    };
+
+    if (!collides(board, candidate)) {
+      return candidate;
+    }
+  }
+
+  return piece;
 }
 
 export function merge(board: Board, piece: Piece): Board {
-  const rotatedShapeMatrix = getRotatedShape(piece.kind, piece.rotation);
+  const rotatedShapeMatrix = SHAPES[piece.kind][piece.rotation];
   const nextBoard = board.map((boardRow) => [...boardRow]);
   for (let pieceRow = 0; pieceRow < 4; pieceRow++) {
     for (let pieceCol = 0; pieceCol < 4; pieceCol++) {
