@@ -27,7 +27,7 @@ export default function HomePage() {
   })
 
   const goToSoloGame = () => {
-    navigate("/soloRoom/player1", {state: {soloGame: true}})
+    navigate("/game", {state: {soloGame: true}})
   }
 
   return (

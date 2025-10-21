@@ -3,6 +3,7 @@ import { Room } from '../../shared/DTO';
 import { socket } from '../socket';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { TetrominoKind } from '../game';
 
 type RouteParams = {
   roomId: string;
@@ -13,6 +14,7 @@ export default function LobbyPage() {
     const navigate = useNavigate(); 
     const { roomId, username } = useParams<RouteParams>();
     const [isAdmin, setIsAdmin] = useState(false);
+    const [error, setError] = useState("");
     const [playersUsernames, setPlayersUsernames] = useState<string[]>([]);
 
     useEffect(() => {
@@ -25,6 +27,10 @@ export default function LobbyPage() {
         setPlayersUsernames(room.playersUsernames);
         });
 
+        socket.on('gameStart', (tetromino: TetrominoKind) => {
+            navigate("/game", {state: {room: roomId, player: username, firstTetromino: tetromino}});
+        })
+
         return () => {
             socket.off('roomJoin');
         };
@@ -34,6 +40,16 @@ export default function LobbyPage() {
         socket.emit('leaveRoom', { roomId, username })
         navigate("/")
     }
+
+    const startGame = () => {
+        if (playersUsernames.length < 2) {
+            setError("Cannot start a multiplayer game with 1 player")
+            return;
+        }
+        socket.emit('gameStart', roomId);
+    }
+
+
 
     return (
         <div className='w-full h-screen flex justify-center items-center'>
@@ -47,9 +63,11 @@ export default function LobbyPage() {
                             return (<div key={index} className='p-1'>{player}</div>)
                     })}
                 </div>
+                <p className='text-sm text-red-400 mt-2'>{ error }</p>
                 <div className='w-full'>
                     { isAdmin &&
                         <button
+                            onClick={() => startGame()}
                             className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
                         >Start Game</button>
                     }
