@@ -11,7 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Notes
 notes.md
+
+# Test coverage
 coverage
 
 # Editor directories and files
