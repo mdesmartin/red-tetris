@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import { Room } from '../../shared/DTO';
-import { TetrominoKind } from '../game';
+import { TetrominoKind } from '../game/types';
 
 const socket = io('http://localhost:3001');
 

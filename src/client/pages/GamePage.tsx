@@ -1,8 +1,11 @@
 import { useParams, Link, useLocation } from 'react-router-dom';
-import { useMemo, useReducer, useEffect } from 'react';
-import { GRAVITY_MS, createInitialState, gameReducer } from '../game/index.ts';
+import { useMemo, useReducer, useEffect, useRef } from 'react';
+import { GRAVITY_MS } from '../game/config.ts';
+import { createInitialState, gameReducer } from '../game/reducer.ts';
 import { boardToCells } from '../mappers/boardToCells.ts';
 import { useKeyboard } from '../hooks/useKeyboard.ts';
+import { socket } from '../socket.ts';
+import type { Spectrum } from '../../shared/DTO.ts';
 
 type RouteParams = {
   room: string;
@@ -19,6 +22,25 @@ export default function GamePage() {
   const location = useLocation();
   const { soloGame } = location.state || {};
 
+  // Track previous board state to detect when a piece is locked
+  const prevBoardRef = useRef(state.board);
+
+  // Listen for spectrum updates from other players
+  useEffect(() => {
+    if (!soloGame) {
+      const handleSpectrum = (spectrum: Spectrum) => {
+        // TODO: Store opponent boards in state and display them
+        console.log('Received spectrum from player:', spectrum.playerId);
+      };
+
+      socket.on('spectrum', handleSpectrum);
+
+      return () => {
+        socket.off('spectrum', handleSpectrum);
+      };
+    }
+  }, [soloGame]);
+
   // gravity tick
   useEffect(() => {
     const interval = setInterval(() => {
@@ -26,6 +48,19 @@ export default function GamePage() {
     }, GRAVITY_MS);
     return () => clearInterval(interval);
   }, []);
+
+  // Emit spectrum when a piece is locked (board changes)
+  useEffect(() => {
+    if (!soloGame && room && prevBoardRef.current !== state.board) {
+      const spectrum: Spectrum = {
+        roomId: room,
+        playerId: socket.id || '',
+        board: state.board
+      };
+      socket.emit('spectrum', spectrum);
+      prevBoardRef.current = state.board;
+    }
+  }, [state.board, room, soloGame]);
 
   // project board + active piece to renderable cells
   const cells = useMemo(() => boardToCells(state.board, state.active), [state.board, state.active]);
