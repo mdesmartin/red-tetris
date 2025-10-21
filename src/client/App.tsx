@@ -1,5 +1,4 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-// import TestPage from './pages/TestPage.tsx';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
 import LobbyPage from './pages/LobbyPage.tsx';
@@ -8,18 +7,15 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="bg-slate-900 text-slate-100 min-h-screen">
-        <div className="border-b border-slate-800">
+        {/* <div className="border-b border-slate-800">
           <nav className="max-w-6xl mx-auto px-4 py-3 flex gap-4 text-sm">
-            <Link className="hover:underline" to="/test">Test</Link>
             <Link className="hover:underline" to="/lobby">Lobby</Link>
-            <Link className="hover:underline" to="/room/player">Game</Link>
+            <Link className="hover:underline" to="/roomId/username">Game</Link>
           </nav>
-        </div>
+        </div> */}
         <Routes>
-        {/* <Route path="/test" element={<TestPage />} /> */}
-        <Route path="/lobby" element={<LobbyPage />} />
-        <Route path="/home" element={<HomePage />} />
-        <Route path=":room/:player" element={<GamePage />} />
+        <Route path=":roomId/:username" element={<LobbyPage />} />
+        <Route path="/game" element={<GamePage />} />
         <Route path="/" element={<HomePage />} />
         </Routes>
       </div>

@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useMemo, useReducer, useEffect, useRef } from 'react';
 import { GRAVITY_MS } from '../game/config.ts';
 import { createInitialState, gameReducer } from '../game/reducer.ts';
@@ -7,20 +7,15 @@ import { useKeyboard } from '../hooks/useKeyboard.ts';
 import { socket } from '../socket.ts';
 import type { Spectrum } from '../../shared/DTO.ts';
 
-type RouteParams = {
-  room: string;
-  player: string;
-};
-
 export default function GamePage() {
-  const { room, player } = useParams<RouteParams>();
   const queue = useMemo(() => ['T', 'L', 'O', 'I', 'S', 'Z', 'J'] as const, []);
   const initial = useMemo(() => createInitialState(queue), [queue]);
   const [state, dispatch] = useReducer(gameReducer, initial);
   useKeyboard(dispatch);
 
   const location = useLocation();
-  const { soloGame } = location.state || {};
+  const { soloGame, room, player, firstTetromino } = location.state || {};
+  console.log(firstTetromino)
 
   // Track previous board state to detect when a piece is locked
   const prevBoardRef = useRef(state.board);
@@ -69,7 +64,8 @@ export default function GamePage() {
     <div className="h-screen bg-slate-900 text-slate-100 flex flex-col">
       <header className="flex items-center justify-between max-w-6xl w-full mx-auto px-4 py-3">
         <h1 className="text-xl font-semibold">Red Tetris</h1>
-        <div className="text-sm text-slate-300">Room: <strong>{room}</strong> · Player: <strong>{player}</strong>{state.status === 'gameover' ? ' · Game Over' : ''}</div>
+        { !soloGame && 
+        <div className="text-sm text-slate-300">Room: <strong>{room}</strong> · Player: <strong>{player}</strong>{state.status === 'gameover' ? ' · Game Over' : ''}</div>}
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 pb-4 grid grid-cols-1 lg:grid-cols-3 gap-4 overflow-hidden">

@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+notes.md
+coverage
 
 # Editor directories and files
 .vscode/*
