@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import { getRandomPieceArray } from './utils.ts';
 import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
 import type { TetrominoKind } from '../client/game/types.ts';
+import { spec } from 'node:test/reporters';
 
 type Player = {
   id: string, 
@@ -56,6 +57,7 @@ export function setSocks(io: Server) {
     // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
     // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
     socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
+      console.log(`${username} is joining room ${roomId}`);
       let room = rooms[roomId];
       if (!room) {
           room = {
@@ -79,7 +81,6 @@ export function setSocks(io: Server) {
           players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
         }
       }
-      socket.emit('roomJoin', room);
       for (let player of rooms[room.id].playersId) {
         io.to(player).emit('roomJoin', room);
       }
@@ -135,17 +136,19 @@ export function setSocks(io: Server) {
     // WHEN A TETRIMINO IS PLACED
     // A SPECTRUM OF IS BOARD IS SENT TO EVERY OTHER PLAYER
     socket.on('spectrum', (spectrum: Spectrum)=> {
-      for(let player of rooms[spectrum.roomId].playersId) {
-          if (player !== socket.id)
-              io.to(player).emit('spectrum', { ...spectrum, playerUsername: players[socket.id].username })
-          else {
-            if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length) {
-              tetrominos[spectrum.roomId].push(...getRandomPieceArray())
+      if (rooms[spectrum.roomId]) {
+        for(let player of rooms[spectrum.roomId].playersId) {
+            if (player !== socket.id)
+                io.to(player).emit('spectrum', { ...spectrum, playerUsername: players[socket.id].username })
+            else {
+              if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length) {
+                tetrominos[spectrum.roomId].push(...getRandomPieceArray())
+              }
+              const nextTetromino = tetrominos[spectrum.roomId][players[player].tetrominoIndex];
+              socket.emit('tetronimo', nextTetromino)
+              players[player].tetrominoIndex++;
             }
-            const nextTetromino = tetrominos[spectrum.roomId][players[player].tetrominoIndex];
-            socket.emit('tetronimo', nextTetromino)
-            players[player].tetrominoIndex++;
-          }
+        }
       }
     })
 
@@ -179,6 +182,17 @@ export function setSocks(io: Server) {
         if (rooms[roomId].playersId.includes(socket.id)) {
           rooms[roomId].playersId = rooms[roomId].playersId.filter(e => e !== socket.id);
           rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id);
+          if (rooms[roomId].playing.length === 1) {
+              for(let player of rooms[roomId].playersId) {
+                  io.to(player).emit('gameOver', rooms[roomId].playing[0])
+              }
+              delete players[socket.id];
+              for (let player of rooms[roomId].playersId) {
+                delete players[player];
+              }
+              delete rooms[roomId];
+              return ;
+          }
           rooms[roomId].playersUsernames = rooms[roomId].playersUsernames.filter(e => e.username !== players[socket.id].username);
           if (rooms[roomId].host === socket.id) {
             if (rooms[roomId].playersId.length === 0) {

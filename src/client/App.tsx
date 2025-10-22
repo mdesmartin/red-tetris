@@ -1,24 +1,39 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
 import LobbyPage from './pages/LobbyPage.tsx';
 
+function RedirectOnReload({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      const entries = (performance as any).getEntriesByType?.('navigation') || [];
+      const navType = entries.length ? entries[0].type : (performance as any).navigation?.type;
+      const isReload = navType === 'reload' || navType === (performance as any).navigation?.TYPE_RELOAD;
+      if (isReload && location.pathname !== '/') {
+        navigate('/', { replace: true });
+      }
+    } catch {}
+  }, []);
+
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="bg-slate-900 text-slate-100 min-h-screen">
-        {/* <div className="border-b border-slate-800">
-          <nav className="max-w-6xl mx-auto px-4 py-3 flex gap-4 text-sm">
-            <Link className="hover:underline" to="/lobby">Lobby</Link>
-            <Link className="hover:underline" to="/roomId/username">Game</Link>
-          </nav>
-        </div> */}
-        <Routes>
-        <Route path=":roomId/:username" element={<LobbyPage />} />
-        <Route path="/game" element={<GamePage />} />
-        <Route path="/" element={<HomePage />} />
-        </Routes>
-      </div>
+      <RedirectOnReload>
+        <div className="bg-slate-900 text-slate-100 min-h-screen">
+          <Routes>
+            <Route path=":roomId/:username" element={<LobbyPage />} />
+            <Route path="/game" element={<GamePage />} />
+            <Route path="/" element={<HomePage />} />
+          </Routes>
+        </div>
+      </RedirectOnReload>
     </BrowserRouter>
   );
 }

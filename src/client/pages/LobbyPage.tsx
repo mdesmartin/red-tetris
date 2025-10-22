@@ -23,6 +23,27 @@ export default function LobbyPage() {
     const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
 
     useEffect(() => {
+        const isReload = (() => {
+            try {
+                const entries = (performance as any).getEntriesByType?.('navigation') || [];
+                if (entries.length) return entries[0].type === 'reload';
+                const nav = (performance as any).navigation;
+                return nav && nav.type === nav.TYPE_RELOAD;
+            } catch {
+                return false;
+            }
+        })();
+
+        const reloadHandled = sessionStorage.getItem('reloadHandled');
+        if (isReload && !reloadHandled) {
+            sessionStorage.setItem('reloadHandled', '1');
+            console.log("Page reloaded, redirecting to home.");
+            navigate('/', { replace: true });
+            return;
+        }
+
+        if (!roomId || !username) return;
+
         socket.emit("roomJoin", { roomId, username });
 
         socket.on("roomJoin", (room: Room) => {
@@ -49,8 +70,10 @@ export default function LobbyPage() {
 
         return () => {
             socket.off("roomJoin");
+            socket.off("gameStart");
+            socket.off("kicked");
         };
-    }, [roomId, username]);
+    }, [roomId, username, navigate]);
 
     const leaveRoom = () => {
         socket.emit("leaveRoom", { roomId, username });
