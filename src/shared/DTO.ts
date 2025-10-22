@@ -13,6 +13,7 @@ export interface Room {
 export interface Spectrum {
   roomId: string,
   playerId: string,
+  playerUsername: string,
   board: Board
 }
 

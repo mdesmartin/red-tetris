@@ -20,7 +20,8 @@ export type GameAction =
   | { type: 'ROTATE'; direction: 'cw'|'ccw' }
   | { type: 'HARD_DROP' }
   | { type: 'TICK' }
-  | { type: 'SET_BOARD'; board: Board };
+  | { type: 'SET_BOARD'; board: Board }
+  | { type: 'UPDATE_QUEUE'; queue: ReadonlyArray<TetrominoKind> };
 
 export function createInitialState(queue: ReadonlyArray<TetrominoKind>): GameState {
   return {
@@ -56,7 +57,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const merged = merge(state.board, falling);
       const { newBoard } = clearLines(merged);
-      const nextIdx = (state.queueIndex + 1) % state.queue.length;
+      const nextIdx = state.queueIndex + 1;
+      console.log('[REDUCER HARD_DROP] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
+      
+      if (!state.queue[nextIdx]) {
+        console.log('[REDUCER HARD_DROP] No next piece available! Waiting...');
+        return { ...state, board: newBoard };
+      }
+      
       const nextPiece = spawnPiece(state.queue[nextIdx]);
       const gameover = collides(newBoard, nextPiece);
       return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing' };
@@ -67,13 +75,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (down !== state.active) return { ...state, active: down };
       const merged = merge(state.board, state.active);
       const { newBoard } = clearLines(merged);
-      const nextIdx = (state.queueIndex + 1) % state.queue.length;
+      const nextIdx = state.queueIndex + 1;
+      console.log('[REDUCER TICK] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
+      
+      if (!state.queue[nextIdx]) {
+        console.log('[REDUCER TICK] No next piece available! Waiting...');
+        return { ...state, board: newBoard };
+      }
+      
       const nextPiece = spawnPiece(state.queue[nextIdx]);
       const gameover = collides(newBoard, nextPiece);
       return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing' };
     }
     case 'SET_BOARD': {
       return { ...state, board: action.board };
+    }
+    case 'UPDATE_QUEUE': {
+      const nextIdx = state.queueIndex + 1;
+      const wasWaiting = !state.queue[nextIdx] && action.queue[nextIdx];
+      
+      if (wasWaiting) {
+        const nextPiece = spawnPiece(action.queue[nextIdx]);
+        const gameover = collides(state.board, nextPiece);
+        return { 
+          ...state, 
+          queue: action.queue, 
+          active: nextPiece, 
+          queueIndex: nextIdx,
+          status: gameover ? 'gameover' : 'playing'
+        };
+      }
+      
+      return { ...state, queue: action.queue };
     }
   }
 }

@@ -1,10 +1,22 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { GameAction } from '../game/reducer.ts';
 
 type Dispatch = (action: GameAction) => void;
 
 export function useKeyboard(dispatch: Dispatch) {
-  const onKey = useCallback((e: KeyboardEvent) => {
+  const pressedKeys = useRef<Set<string>>(new Set());
+
+  const onKeyDown = useCallback((e: KeyboardEvent) => {
+    const noRepeatKeys = ['Space', 'ArrowUp'];
+    
+    if (noRepeatKeys.includes(e.code) && pressedKeys.current.has(e.code)) {
+      return;
+    }
+
+    if (noRepeatKeys.includes(e.code)) {
+      pressedKeys.current.add(e.code);
+    }
+
     switch (e.code) {
       case 'ArrowLeft':
         dispatch({ type: 'MOVE', direction: 'left' });
@@ -27,10 +39,19 @@ export function useKeyboard(dispatch: Dispatch) {
     }
   }, [dispatch]);
 
+  const onKeyUp = useCallback((e: KeyboardEvent) => {
+    pressedKeys.current.delete(e.code);
+  }, []);
+
   useEffect(() => {
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onKey]);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [onKeyDown, onKeyUp]);
 }
 
 
