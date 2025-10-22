@@ -5,7 +5,7 @@ export interface Room {
     host: string,
     round: number,
     playersId: string[],
-    playersUsernames: string[],
+    playersUsernames: {username: string, socketId: string}[],
     inGame: boolean,
     playing: string[], //List of user id that are not eliminated
 }
