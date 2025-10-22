@@ -1,13 +1,13 @@
 import type { Board } from "../client/game/types.ts";
 
 export interface Room {
-    id: string,
-    host: string,
-    round: number,
-    playersId: string[],
-    playersUsernames: string[],
-    inGame: boolean,
-    playing: string[], //List of user id that are not eliminated
+    id: string;
+    host: string;
+    round: number;
+    playersId: string[];
+    playersUsernames: { username: string; socketId: string }[];
+    inGame: boolean;
+    playing: string[]; //List of user id that are not eliminated
 }
 
 export interface Spectrum {
@@ -18,8 +18,7 @@ export interface Spectrum {
 }
 
 export interface Penalty {
-    roomId: string,
-    origin: string,
-    amount: number
+    roomId: string;
+    origin: string;
+    amount: number;
 }
-
