@@ -116,7 +116,7 @@ export function setSocks(io: Server) {
         for (let player of room.playersId) {
           io.to(player).emit('roomJoin', room);
         }
-        io.to(kickedPlayer).emit('kicked');
+        io.to(kickedPlayer).emit('kicked');roomId
       }
       delete players[kickedPlayer]
     })

@@ -11,9 +11,9 @@ type RouteParams = {
 };
 
 type Player = {
-    username: string, 
-    socketId: string
-}
+    username: string;
+    socketId: string;
+};
 
 export default function LobbyPage() {
     const navigate = useNavigate();
@@ -28,7 +28,7 @@ export default function LobbyPage() {
         socket.on("roomJoin", (room: Room) => {
             console.log("Room joined:", room);
             if (room.host === socket.id) setIsAdmin(true);
-            console.log(room.playersUsernames)
+            console.log(room.playersUsernames);
             setPlayersUsernames(room.playersUsernames);
         });
 
@@ -42,9 +42,9 @@ export default function LobbyPage() {
             });
         });
 
-        socket.on('kicked', () => {
-            navigate('/');
-            alert("You've been kicked from " + roomId)
+        socket.on("kicked", () => {
+            navigate("/");
+            alert("You've been kicked from " + roomId);
         });
 
         return () => {
@@ -90,7 +90,9 @@ export default function LobbyPage() {
                                     <div key={index}>{player.username}</div>
                                     {isAdmin && (
                                         <button
-                                            onClick={() => kick(player.socketId)}
+                                            onClick={() =>
+                                                kick(player.socketId)
+                                            }
                                             className="text-red-500"
                                         >
                                             ×
