@@ -137,11 +137,14 @@ export function setSocks(io: Server) {
     socket.on('spectrum', (spectrum: Spectrum)=> {
       for(let player of rooms[spectrum.roomId].playersId) {
           if (player !== socket.id)
-              io.to(player).emit('spectrum', spectrum)
+              io.to(player).emit('spectrum', { ...spectrum, playerUsername: players[socket.id].username })
           else {
-            if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length)
+            if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length) {
               tetrominos[spectrum.roomId].push(...getRandomPieceArray())
-            socket.emit('tetronimo', tetrominos[spectrum.roomId][players[player].tetrominoIndex])
+            }
+            const nextTetromino = tetrominos[spectrum.roomId][players[player].tetrominoIndex];
+            socket.emit('tetronimo', nextTetromino)
+            players[player].tetrominoIndex++;
           }
       }
     })
@@ -162,7 +165,7 @@ export function setSocks(io: Server) {
     // IF THERE IS ONLY ONE PLAYER LEFT PLAYING,
     // A 'GAMEOVER' EVENT IS SENT TO EVERY PLAYER
     socket.on('playerLoss', (roomId: string) => {
-      rooms[roomId].playing.filter(e => e !== socket.id)
+      rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id)
       if (rooms[roomId].playing.length === 1) {
           for(let player of rooms[roomId].playersId) {
               io.to(player).emit('gameOver', rooms[roomId].playing[0])

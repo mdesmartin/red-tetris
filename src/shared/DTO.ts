@@ -11,9 +11,10 @@ export interface Room {
 }
 
 export interface Spectrum {
-    roomId: string;
-    playerId: string;
-    board: Board;
+  roomId: string,
+  playerId: string,
+  playerUsername: string,
+  board: Board
 }
 
 export interface Penalty {

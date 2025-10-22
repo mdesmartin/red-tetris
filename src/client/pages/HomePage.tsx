@@ -27,7 +27,33 @@ export default function HomePage() {
   })
 
   const goToSoloGame = () => {
-    navigate("/game", {state: {soloGame: true}})
+    const soloRoom = `SOLO_${Date.now()}`;
+    const soloPlayer = 'Player';
+
+    socket.off('canJoin');
+
+    socket.once('canJoin', () => {
+      socket.emit('roomJoin', { roomId: soloRoom, username: soloPlayer });
+
+      socket.once('gameStart', (firstTetromino) => {
+        navigate("/game", {
+          state: { 
+            room: soloRoom, 
+            player: soloPlayer, 
+            firstTetromino,
+            soloGame: true 
+          }
+        });
+
+		socket.on('canJoin', () => {
+          navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+        });
+      });
+
+      socket.emit('gameStart', soloRoom);
+    });
+
+    socket.emit('checkUsername', { roomId: soloRoom, username: soloPlayer });
   }
 
   return (
