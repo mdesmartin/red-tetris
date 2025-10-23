@@ -19,7 +19,7 @@ export default function HomePage() {
   };
 
   socket.on('canJoin', () => {
-    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`, {state: { roomChecked: true }});
   })
 
   socket.on('cannotJoin', (message) => {

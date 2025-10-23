@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { Room } from "../../shared/DTO";
 import { socket } from "../socket";
 import { useNavigate } from "react-router-dom";
@@ -22,39 +22,27 @@ export default function LobbyPage() {
     const [error, setError] = useState("");
     const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
 
-    useEffect(() => {
-        const isReload = (() => {
-            try {
-                const entries = (performance as any).getEntriesByType?.('navigation') || [];
-                if (entries.length) return entries[0].type === 'reload';
-                const nav = (performance as any).navigation;
-                return nav && nav.type === nav.TYPE_RELOAD;
-            } catch {
-                return false;
-            }
-        })();
+    const location = useLocation();
+    const { roomChecked } = location.state || {};
 
-        const reloadHandled = sessionStorage.getItem('reloadHandled');
-        if (isReload && !reloadHandled) {
-            sessionStorage.setItem('reloadHandled', '1');
-            console.log("Page reloaded, redirecting to home.");
-            navigate('/', { replace: true });
-            return;
+    useEffect(() => {
+        if (!roomChecked) {
+            socket.emit('checkRoom', { roomId, username });
+
+            socket.on('cannotJoin', (message) => {
+                navigate('/');
+                alert("Cannot join room: " + message);
+                return;
+            });
+
+            socket.on('canJoin', () => {
+                socket.emit("roomJoin", { roomId, username });
+            });
+        }
+        else {
+            socket.emit("roomJoin", { roomId, username });
         }
 
-        if (!roomId || !username) return;
-
-        socket.emit('checkRoom', { roomId, username });
-
-        socket.on('cannotJoin', (message) => {
-            navigate('/');
-            alert("Cannot join room: " + message);
-            return;
-        });
-
-        socket.on('canJoin', () => {
-            socket.emit("roomJoin", { roomId, username });
-        });
 
         socket.on("roomJoin", (room: Room) => {
             console.log("Room joined:", room);
@@ -77,13 +65,7 @@ export default function LobbyPage() {
             navigate("/");
             alert("You've been kicked from " + roomId);
         });
-
-        return () => {
-            socket.off("roomJoin");
-            socket.off("gameStart");
-            socket.off("kicked");
-        };
-    }, [roomId, username, navigate]);
+    }, []);
 
     const leaveRoom = () => {
         socket.emit("leaveRoom", { roomId, username });

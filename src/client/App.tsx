@@ -13,7 +13,7 @@ function RedirectOnReload({ children }: { children: React.ReactNode }) {
       const entries = (performance as any).getEntriesByType?.('navigation') || [];
       const navType = entries.length ? entries[0].type : (performance as any).navigation?.type;
       const isReload = navType === 'reload' || navType === (performance as any).navigation?.TYPE_RELOAD;
-      if (isReload && location.pathname !== '/') {
+      if (isReload && location.pathname == '/game') {
         navigate('/', { replace: true });
       }
     } catch {}
@@ -32,7 +32,6 @@ export default function App() {
             <Route path="/game" element={<GamePage />} />
             <Route path="/" element={<HomePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
-
           </Routes>
         </div>
       </RedirectOnReload>

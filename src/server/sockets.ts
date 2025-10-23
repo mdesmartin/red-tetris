@@ -125,6 +125,7 @@ export function setSocks(io: Server) {
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
     socket.on('gameStart', (roomId: string) => {
+      rooms[roomId].inGame = true;
       for(let player of rooms[roomId].playersId) {
           io.to(player).emit('gameStart', tetrominos[roomId][0])
           players[player].tetrominoIndex = 1;
@@ -170,9 +171,10 @@ export function setSocks(io: Server) {
     socket.on('playerLoss', (roomId: string) => {
       rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id)
       if (rooms[roomId].playing.length === 1) {
-          for(let player of rooms[roomId].playersId) {
-              io.to(player).emit('gameOver', rooms[roomId].playing[0])
-          }
+        for(let player of rooms[roomId].playersId) {
+            io.to(player).emit('gameOver', rooms[roomId].playing[0])
+        }
+        delete rooms[roomId];
       }
     })
 
@@ -182,7 +184,7 @@ export function setSocks(io: Server) {
         if (rooms[roomId].playersId.includes(socket.id)) {
           rooms[roomId].playersId = rooms[roomId].playersId.filter(e => e !== socket.id);
           rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id);
-          if (rooms[roomId].playing.length === 1) {
+          if (rooms[roomId].inGame && rooms[roomId].playing.length === 1) {
               for(let player of rooms[roomId].playersId) {
                   io.to(player).emit('gameOver', rooms[roomId].playing[0])
               }
