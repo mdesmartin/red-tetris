@@ -166,11 +166,13 @@ export function setSocks(io: Server) {
     // WHEN A PLAYER'S SCORE CHANGES
     // A SCORE UPDATE IS SENT TO ALL PLAYERS IN THE ROOM
     socket.on('scoreUpdate', (scoreUpdate: ScoreUpdate) => {
-      for(let player of rooms[scoreUpdate.roomId].playersId) {
-          io.to(player).emit('scoreUpdate', { 
-            ...scoreUpdate, 
-            playerUsername: players[socket.id].username 
-          })
+      if (rooms[scoreUpdate.roomId]) {
+        for(let player of rooms[scoreUpdate.roomId].playersId) {
+            io.to(player).emit('scoreUpdate', { 
+              ...scoreUpdate, 
+              playerUsername: players[socket.id].username 
+            })
+        }
       }
     })
 
