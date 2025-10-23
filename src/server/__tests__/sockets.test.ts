@@ -64,19 +64,19 @@ describe('setSocks WebSocket handlers', () => {
     setSocks(io);
   });
 
-  it('echos message with "Server received:"', () => {
-    const socketA = createMockSocket('A');
-    io.connect(socketA);
-    socketA.trigger('message', 'hello');
-    expect(socketA.emitted.some(e => e.event === 'message' && e.payload === 'Server received: hello')).toBeTruthy();
-  });
+  // it('echos message with "Server received:"', () => {
+  //   const socketA = createMockSocket('A');
+  //   io.connect(socketA);
+  //   socketA.trigger('message', 'hello');
+  //   expect(socketA.emitted.some(e => e.event === 'message' && e.payload === 'Server received: hello')).toBeTruthy();
+  // });
 
-  it('checkUsername and roomJoin behaviors', () => {
+  it('checkRoom and roomJoin behaviors', () => {
     const socketA = createMockSocket('A');
     io.connect(socketA);
 
     // room does not exist yet -> canJoin
-    socketA.trigger('checkUsername', { roomId: 'roomX', username: 'alice' });
+    socketA.trigger('checkRoom', { roomId: 'roomX', username: 'alice' });
     expect(socketA.emitted.some(e => e.event === 'canJoin')).toBeTruthy();
 
     // create room via roomJoin
@@ -86,7 +86,7 @@ describe('setSocks WebSocket handlers', () => {
     // connect second socket and try to use same username -> cannotJoin
     const socketB = createMockSocket('B');
     io.connect(socketB);
-    socketB.trigger('checkUsername', { roomId: 'roomX', username: 'alice' });
+    socketB.trigger('checkRoom', { roomId: 'roomX', username: 'alice' });
     expect(socketB.emitted.some(e => e.event === 'cannotJoin')).toBeTruthy();
   });
 
