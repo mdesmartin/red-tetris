@@ -22,3 +22,10 @@ export interface Penalty {
     origin: string;
     amount: number;
 }
+
+export interface ScoreUpdate {
+    roomId: string;
+    playerId: string;
+    playerUsername: string;
+    score: number;
+}

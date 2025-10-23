@@ -1,6 +1,6 @@
 // Game reducer orchestrating rules; no side effects
 import { EMPTY_BOARD } from './constants.ts';
-import { clearLines, collides, merge, move, rotate } from './rules.ts';
+import { clearLines, collides, merge, move, rotate, addPenaltyLines } from './rules.ts';
 import { spawnPiece } from './spawn.ts';
 import type { Board, Piece, TetrominoKind } from './types.ts';
 
@@ -12,6 +12,8 @@ export type GameState = {
   queue: ReadonlyArray<TetrominoKind>;
   queueIndex: number;
   status: GameStatus;
+  lastClearedLines: number;
+  score: number;
 };
 
 export type GameAction =
@@ -21,7 +23,19 @@ export type GameAction =
   | { type: 'HARD_DROP' }
   | { type: 'TICK' }
   | { type: 'SET_BOARD'; board: Board }
-  | { type: 'UPDATE_QUEUE'; queue: ReadonlyArray<TetrominoKind> };
+  | { type: 'UPDATE_QUEUE'; queue: ReadonlyArray<TetrominoKind> }
+  | { type: 'ADD_PENALTY'; amount: number };
+
+function calculateScore(linesCleared: number): number {
+  const scoreMap: Record<number, number> = {
+    0: 0,
+    1: 100,
+    2: 400,
+    3: 900,
+    4: 1600,
+  };
+  return scoreMap[linesCleared] || 0;
+}
 
 export function createInitialState(queue: ReadonlyArray<TetrominoKind>): GameState {
   return {
@@ -30,6 +44,8 @@ export function createInitialState(queue: ReadonlyArray<TetrominoKind>): GameSta
     queue,
     queueIndex: 0,
     status: 'playing',
+    lastClearedLines: 0,
+    score: 0,
   };
 }
 
@@ -56,36 +72,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         falling = down;
       }
       const merged = merge(state.board, falling);
-      const { newBoard } = clearLines(merged);
+      const { newBoard, cleared } = clearLines(merged);
+      const earnedScore = calculateScore(cleared);
       const nextIdx = state.queueIndex + 1;
       console.log('[REDUCER HARD_DROP] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
       
       if (!state.queue[nextIdx]) {
         console.log('[REDUCER HARD_DROP] No next piece available! Waiting...');
-        return { ...state, board: newBoard };
+        return { ...state, board: newBoard, lastClearedLines: cleared, score: state.score + earnedScore };
       }
       
       const nextPiece = spawnPiece(state.queue[nextIdx]);
       const gameover = collides(newBoard, nextPiece);
-      return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing' };
+      return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing', lastClearedLines: cleared, score: state.score + earnedScore };
     }
     case 'TICK': {
       if (state.status !== 'playing') return state;
       const down = move(state.board, state.active, 'down');
       if (down !== state.active) return { ...state, active: down };
       const merged = merge(state.board, state.active);
-      const { newBoard } = clearLines(merged);
+      const { newBoard, cleared } = clearLines(merged);
+      const earnedScore = calculateScore(cleared);
       const nextIdx = state.queueIndex + 1;
       console.log('[REDUCER TICK] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
       
       if (!state.queue[nextIdx]) {
         console.log('[REDUCER TICK] No next piece available! Waiting...');
-        return { ...state, board: newBoard };
+        return { ...state, board: newBoard, lastClearedLines: cleared, score: state.score + earnedScore };
       }
       
       const nextPiece = spawnPiece(state.queue[nextIdx]);
       const gameover = collides(newBoard, nextPiece);
-      return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing' };
+      return { board: newBoard, active: nextPiece, queue: state.queue, queueIndex: nextIdx, status: gameover ? 'gameover' : 'playing', lastClearedLines: cleared, score: state.score + earnedScore };
     }
     case 'SET_BOARD': {
       return { ...state, board: action.board };
@@ -107,6 +125,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       
       return { ...state, queue: action.queue };
+    }
+    case 'ADD_PENALTY': {
+      if (state.status !== 'playing') return state;
+      
+      const boardWithPenalty = addPenaltyLines(state.board, action.amount);
+      const adjustedPiece: Piece = {
+        ...state.active,
+        y: Math.max(0, state.active.y - action.amount)
+      };
+      const gameover = collides(boardWithPenalty, adjustedPiece);
+
+      return { 
+        ...state, 
+        board: boardWithPenalty,
+        active: adjustedPiece,
+        status: gameover ? 'gameover' : 'playing'
+      };
     }
   }
 }
