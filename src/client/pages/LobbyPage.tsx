@@ -86,8 +86,8 @@ export default function LobbyPage() {
                             );
                         else
                             return (
-                                <div className="flex flex-row justify-between px-4 py-1">
-                                    <div key={index}>{player.username}</div>
+                                <div key={index} className="flex flex-row justify-between px-4 py-1">
+                                    <div>{player.username}</div>
                                     {isAdmin && (
                                         <button
                                             onClick={() =>

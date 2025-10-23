@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import { getRandomPieceArray } from './utils.ts';
-import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
+import type { Room, Spectrum, Penalty, ScoreUpdate } from '../shared/DTO.ts';
 import type { TetrominoKind } from '../client/game/types.ts';
 
 type Player = {
@@ -156,6 +156,17 @@ export function setSocks(io: Server) {
           if (player !== socket.id) {
               io.to(player).emit('penalty', penalty)
           }
+      }
+    })
+
+    // WHEN A PLAYER'S SCORE CHANGES
+    // A SCORE UPDATE IS SENT TO ALL PLAYERS IN THE ROOM
+    socket.on('scoreUpdate', (scoreUpdate: ScoreUpdate) => {
+      for(let player of rooms[scoreUpdate.roomId].playersId) {
+          io.to(player).emit('scoreUpdate', { 
+            ...scoreUpdate, 
+            playerUsername: players[socket.id].username 
+          })
       }
     })
 

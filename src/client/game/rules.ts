@@ -68,11 +68,31 @@ export function clearLines(board: Board): { newBoard: Board; cleared: number } {
   const remainingRows: Board = [];
   let clearedCount = 0;
   for (let boardRow = 0; boardRow < BOARD_ROWS; boardRow++) {
-    if (board[boardRow].every((cell) => cell !== 0)) clearedCount++;
-    else remainingRows.push(board[boardRow]);
+    const hasGarbage = board[boardRow].some((cell) => cell === 'G');
+    const isFull = board[boardRow].every((cell) => cell !== 0);
+    
+    if (isFull && !hasGarbage) {
+      clearedCount++;
+    } else {
+      remainingRows.push(board[boardRow]);
+    }
   }
   while (remainingRows.length < BOARD_ROWS) {
     remainingRows.unshift(Array.from({ length: BOARD_COLS }, () => 0));
   }
   return { newBoard: remainingRows, cleared: clearedCount };
+}
+
+export function addPenaltyLines(board: Board, amount: number): Board {
+  if (amount <= 0) return board;
+
+  const penaltyLines: Board = [];
+  for (let i = 0; i < amount; i++) {
+    penaltyLines.push(Array.from({ length: BOARD_COLS }, () => 'G' as const));
+  }
+
+  const newBoard = board.slice(amount);
+  newBoard.push(...penaltyLines);
+  
+  return newBoard;
 }
