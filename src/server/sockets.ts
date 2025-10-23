@@ -2,7 +2,6 @@ import { Server } from 'socket.io';
 import { getRandomPieceArray } from './utils.ts';
 import type { Room, Spectrum, Penalty } from '../shared/DTO.ts';
 import type { TetrominoKind } from '../client/game/types.ts';
-import { spec } from 'node:test/reporters';
 
 type Player = {
   id: string, 

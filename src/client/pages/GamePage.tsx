@@ -126,15 +126,15 @@ export default function GamePage() {
   const cells = useMemo(() => boardToCells(state.board, state.active), [state.board, state.active]);
 
   return (
-    <div className="h-screen bg-slate-900 text-slate-100 flex flex-col">
+    <div className="h-screen flex flex-col">
       <header className="flex items-center justify-between max-w-6xl w-full mx-auto px-4 py-3">
         <h1 className="text-xl font-semibold">Red Tetris</h1>
         { !soloGame && 
-        <div className="text-sm text-slate-300">Room: <strong>{room}</strong> · Player: <strong>{player}</strong>{state.status === 'gameover' ? ' · Game Over' : ''}</div>}
+        <div className="text-sm text-gray-400 dark:text-slate-300">Room: <strong>{room}</strong> · Player: <strong>{player}</strong>{state.status === 'gameover' ? ' · Game Over' : ''}</div>}
       </header>
 
       <main className={`flex-1 max-w-6xl w-full mx-auto px-4 pb-4 grid grid-cols-1 ${soloGame ? '' : 'lg:grid-cols-3'} gap-4 overflow-hidden`}>
-        <section className={`${soloGame ? '' : 'lg:col-span-2'} bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}>
+        <section className={`${soloGame ? '' : 'lg:col-span-2'} bg-white dark:bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}>
           <h2 className="text-sm text-slate-300 mb-3">Your Board (10×20)</h2>
           <div className="flex-1 flex items-center justify-center overflow-hidden">
             <div
@@ -142,7 +142,7 @@ export default function GamePage() {
               style={{ height: 'calc(100vh - 160px)' }}
             >
               <div
-                className="grid gap-px bg-slate-700 h-full w-full"
+                className="grid gap-px bg-white dark:bg-slate-700 h-full w-full"
                 style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
               >
                 {cells.map((row, ri) =>
@@ -156,7 +156,7 @@ export default function GamePage() {
                       J: 'bg-blue-500',
                       L: 'bg-orange-500',
                     };
-                    const className = cell === 0 ? 'bg-slate-900' : kindToClass[String(cell)] ?? 'bg-indigo-500';
+                    const className = cell === 0 ? 'bg-purple-100 dark:bg-slate-900' : kindToClass[String(cell)] ?? 'bg-indigo-500';
                     return <div key={`${ri}-${ci}`} className={className} />;
                   })
                 )}
@@ -171,7 +171,7 @@ export default function GamePage() {
                 <div className="text-lg text-slate-300 mt-2">You lost!</div>
                 <Link 
                   to="/" 
-                  className="mt-6 inline-block px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg font-semibold transition-colors"
+                  className="mt-6 inline-block px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-slate-100 dark:bg-slate-700 darK:hover:bg-slate-600 rounded-lg font-semibold transition-colors"
                 >
                   Back to Home
                 </Link>
@@ -195,8 +195,8 @@ export default function GamePage() {
           )}
         </section>
         { !soloGame &&
-          <aside className="bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
-            <h2 className="text-sm text-slate-300 mb-3">Opponents ({opponentBoards.size})</h2>
+          <aside className="bg-white dark:bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
+            <h2 className="text-sm text-gray-400 dark:text-slate-300 mb-3">Opponents ({opponentBoards.size})</h2>
             <div className="space-y-4 overflow-auto pr-2">
               {Array.from(opponentBoards.values()).map((opponent) => {
                 const kindToClass: Record<string, string> = {
@@ -214,12 +214,12 @@ export default function GamePage() {
                     <div className="w-full">
                       <div className="aspect-[1/2] max-w-full" style={{ height: '160px' }}>
                         <div
-                          className="grid gap-px bg-slate-700 h-full w-full"
+                          className="grid gap-px bg-white dark:bg-slate-700 h-full w-full"
                           style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
                         >
                           {opponent.board.map((row, ri) =>
                             row.map((cell, ci) => {
-                              const className = cell === 0 ? 'bg-slate-900' : kindToClass[String(cell)] ?? 'bg-indigo-500';
+                              const className = cell === 0 ? 'bg-purple-100 dark:bg-slate-900' : kindToClass[String(cell)] ?? 'bg-indigo-500';
                               return <div key={`${ri}-${ci}`} className={className} />;
                             })
                           )}
@@ -239,7 +239,7 @@ export default function GamePage() {
 
       <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-slate-400 flex items-center justify-between">
         <Link to={soloGame ? "/" : "/lobby"} className="hover:underline">{soloGame ? "Back to Home" : "Back to Lobby"}</Link>
-        <button
+        {/* <button
           className="ml-2 text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600"
           onClick={() => {
             const newBoard = state.board.map((r) => [...r]);
@@ -248,7 +248,7 @@ export default function GamePage() {
           }}
         >
           Debug: Fill top row
-        </button>
+        </button> */}
       </footer>
     </div>
   );

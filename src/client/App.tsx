@@ -26,7 +26,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RedirectOnReload>
-        <div className="bg-slate-900 text-slate-100 min-h-screen">
+        <div className="min-h-screen bg-pink-100 text-gray-600 dark:bg-slate-900 dark:text-slate-100">
           <Routes>
             <Route path=":roomId/:username" element={<LobbyPage />} />
             <Route path="/game" element={<GamePage />} />

@@ -104,15 +104,15 @@ export default function LobbyPage() {
 
     return (
         <div className="w-full h-screen flex justify-center items-center">
-            <div className="w-full bg-slate-800 max-w-md rounded-lg shadow p-6">
+            <div className="w-full bg-white dark:bg-slate-800 max-w-md rounded-lg shadow p-6">
                 <h1 className="text-2xl font-semibold">Lobby</h1>
-                <div className="w-full mt-4 flex flex-col border-2 rounded-2xl border-slate-500">
+                <div className="w-full mt-4 flex flex-col border-2 rounded-2xl border-pink-200 dark:border-slate-500">
                     {playersUsernames.map((player: any, index: number) => {
                         if (player.username === username)
                             return (
                                 <div
                                     key={index}
-                                    className="text-green-300 px-4 py-1"
+                                    className="text-green-400 px-4 py-1"
                                 >
                                     {player.username}
                                 </div>
@@ -140,14 +140,14 @@ export default function LobbyPage() {
                     {isAdmin && (
                         <button
                             onClick={() => startGame()}
-                            className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
+                            className="w-full rounded text-slate-100 bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
                         >
                             Start Game
                         </button>
                     )}
                     <button
                         onClick={() => leaveRoom()}
-                        className="w-full rounded bg-red-500 hover:bg-red-600 px-4 mt-4 py-2 font-medium"
+                        className="w-full rounded text-slate-100 bg-red-500 hover:bg-red-600 px-4 mt-4 py-2 font-medium"
                     >
                         Leave Room
                     </button>
