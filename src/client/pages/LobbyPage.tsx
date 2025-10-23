@@ -1,58 +1,125 @@
-import { useLocation } from 'react-router-dom';
-import { Room } from '../../shared/DTO';
-import { socket } from '../socket';
-import { useEffect, useState } from 'react';
+import { useParams } from "react-router-dom";
+import { Room } from "../../shared/DTO";
+import { socket } from "../socket";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { TetrominoKind } from "../game/types";
 
-type LobbyPageProps = {
-    username: string,
-    roomId: string
-}
+type RouteParams = {
+    roomId: string;
+    username: string;
+};
 
-export default function LobbyPage() {    
-    const location = useLocation();
-    const { roomId, username }: LobbyPageProps = location.state;
+type Player = {
+    username: string;
+    socketId: string;
+};
+
+export default function LobbyPage() {
+    const navigate = useNavigate();
+    const { roomId, username } = useParams<RouteParams>();
     const [isAdmin, setIsAdmin] = useState(false);
-    const [playersUsernames, setPlayersUsernames] = useState<string[]>([]);
+    const [error, setError] = useState("");
+    const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
 
     useEffect(() => {
-    // Emit once when the component mounts
-    socket.emit('roomJoin', { roomId, username });
+        socket.emit("roomJoin", { roomId, username });
 
-    // Listen for updates from the server
-    socket.on('roomJoin', (room: Room) => {
-      console.log('Room joined:', room);
-      if (room.host === socket.id)
-        setIsAdmin(true);
-      setPlayersUsernames(room.playersUsernames);
-    });
+        socket.on("roomJoin", (room: Room) => {
+            console.log("Room joined:", room);
+            if (room.host === socket.id) setIsAdmin(true);
+            console.log(room.playersUsernames);
+            setPlayersUsernames(room.playersUsernames);
+        });
 
-    // Cleanup listener when unmounting
-    return () => {
-      socket.off('roomJoin');
-    };
+        socket.on("gameStart", (tetromino: TetrominoKind) => {
+            navigate("/game", {
+                state: {
+                    room: roomId,
+                    player: username,
+                    firstTetromino: tetromino,
+                },
+            });
+        });
+
+        socket.on("kicked", () => {
+            navigate("/");
+            alert("You've been kicked from " + roomId);
+        });
+
+        return () => {
+            socket.off("roomJoin");
+        };
     }, [roomId, username]);
 
-    // navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+    const leaveRoom = () => {
+        socket.emit("leaveRoom", { roomId, username });
+        navigate("/");
+    };
+
+    const startGame = () => {
+        if (playersUsernames.length < 2) {
+            setError("Cannot start a multiplayer game with 1 player");
+            return;
+        }
+        socket.emit("gameStart", roomId);
+    };
+
+    const kick = (kickedPlayer: string) => {
+        socket.emit("kick", { kickedPlayer, roomId });
+    };
 
     return (
-        <div className='w-full h-screen flex justify-center items-center'>
-            <div className='bg-slate-800 rounded-lg shadow p-6'>
+        <div className="w-full h-screen flex justify-center items-center">
+            <div className="w-full bg-slate-800 max-w-md rounded-lg shadow p-6">
                 <h1 className="text-2xl font-semibold">Lobby</h1>
-                <div className='mt-4 flex flex-col gap-4'>
-                    { playersUsernames.map((player:any, index:number) => {
-                        if (player === username)
-                            return (<div key={index} className='text-green-300'>{player}</div>)
+                <div className="w-full mt-4 flex flex-col border-2 rounded-2xl border-slate-500">
+                    {playersUsernames.map((player: any, index: number) => {
+                        if (player.username === username)
+                            return (
+                                <div
+                                    key={index}
+                                    className="text-green-300 px-4 py-1"
+                                >
+                                    {player.username}
+                                </div>
+                            );
                         else
-                            return (<div key={index}>{player}</div>)
+                            return (
+                                <div key={index} className="flex flex-row justify-between px-4 py-1">
+                                    <div>{player.username}</div>
+                                    {isAdmin && (
+                                        <button
+                                            onClick={() =>
+                                                kick(player.socketId)
+                                            }
+                                            className="text-red-500"
+                                        >
+                                            ×
+                                        </button>
+                                    )}
+                                </div>
+                            );
                     })}
                 </div>
-                { isAdmin &&
+                <p className="text-sm text-red-400 mt-2">{error}</p>
+                <div className="w-full">
+                    {isAdmin && (
+                        <button
+                            onClick={() => startGame()}
+                            className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
+                        >
+                            Start Game
+                        </button>
+                    )}
                     <button
-                    type="submit"
-                    className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
-                    >Start Game</button>
-                }
+                        onClick={() => leaveRoom()}
+                        className="w-full rounded bg-red-500 hover:bg-red-600 px-4 mt-4 py-2 font-medium"
+                    >
+                        Leave Room
+                    </button>
+                </div>
             </div>
         </div>
-    )
+    );
 }

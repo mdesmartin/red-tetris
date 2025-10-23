@@ -17,7 +17,17 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="bg-slate-900 text-slate-100 min-h-screen">
-        <AppRoutes />
+        {/* <div className="border-b border-slate-800">
+          <nav className="max-w-6xl mx-auto px-4 py-3 flex gap-4 text-sm">
+            <Link className="hover:underline" to="/lobby">Lobby</Link>
+            <Link className="hover:underline" to="/roomId/username">Game</Link>
+          </nav>
+        </div> */}
+        <Routes>
+        <Route path=":roomId/:username" element={<LobbyPage />} />
+        <Route path="/game" element={<GamePage />} />
+        <Route path="/" element={<HomePage />} />
+        </Routes>
       </div>
     </BrowserRouter>
   );

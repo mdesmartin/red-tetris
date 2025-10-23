@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Notes
+notes.md
+
 # Test coverage
 coverage
 

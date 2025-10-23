@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { socket } from '../socket';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -8,17 +9,51 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [roomSetupExpanded, setRoomSetupExpanded] = useState(false);
 
-  const goToLobby = (e: React.FormEvent) => {
+  const checkUsername = (e: React.FormEvent) => {
     e.preventDefault();
     if (!room || !player) {
       setError('Both the room id and username are mandatory')
       return;
     }
-    navigate("/lobby", { state: { roomId: room, username: player }});
+    socket.emit('checkUsername', { roomId: room, username: player });
   };
 
+  socket.on('canJoin', () => {
+    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+  })
+
+  socket.on('cannotJoin', () => {
+    setError('There already is a player with this username in the room')
+  })
+
   const goToSoloGame = () => {
-    navigate("/soloRoom/player1", {state: {soloGame: true}})
+    const soloRoom = `SOLO_${Date.now()}`;
+    const soloPlayer = 'Player';
+
+    socket.off('canJoin');
+
+    socket.once('canJoin', () => {
+      socket.emit('roomJoin', { roomId: soloRoom, username: soloPlayer });
+
+      socket.once('gameStart', (firstTetromino) => {
+        navigate("/game", {
+          state: { 
+            room: soloRoom, 
+            player: soloPlayer, 
+            firstTetromino,
+            soloGame: true 
+          }
+        });
+
+		socket.on('canJoin', () => {
+          navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+        });
+      });
+
+      socket.emit('gameStart', soloRoom);
+    });
+
+    socket.emit('checkUsername', { roomId: soloRoom, username: soloPlayer });
   }
 
   return (
@@ -42,7 +77,7 @@ export default function HomePage() {
             </button>
           </div>
         ) : (
-          <form onSubmit={goToLobby} className="mt-2 space-y-4">
+          <form onSubmit={checkUsername} className="mt-2 space-y-4">
             <div className='flex flex-col gap-4'>
               <div>
                 <h1 className="text-2xl font-semibold">Game setup</h1>

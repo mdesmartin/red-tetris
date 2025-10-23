@@ -34,6 +34,14 @@ export type Board = Cell[][];
 
 #### SOCKETs
 
+| Action                                  | Code                                 | Sends To          |
+| --------------------------------------- | ------------------------------------ | ----------------- |
+| Send to **everyone** (including sender) | `io.emit(event, data)`               | All sockets       |
+| Send to **everyone else**               | `socket.broadcast.emit(event, data)` | All except sender |
+| Send to **a specific socket**           | `io.to(socketId).emit(event, data)`  | That socket       |
+| Send **to the sender itself**           | `socket.emit(event, data)`           | Only sender       |
+
+
 **socket.emit**
 **Data send to backend**
 

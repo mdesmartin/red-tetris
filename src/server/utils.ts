@@ -1,20 +1,32 @@
 import type { TetrominoKind } from "../client/game/types.ts";
 
-function randomIntFromInterval(min:number, max:number) { // min and max included 
-  return Math.floor(Math.random() * (max - min + 1) + min);
-}
-
-export function getRandomPiece() {
-    let tetrominoKindList: TetrominoKind[] = ['I' , 'O' , 'T' , 'S' , 'Z' , 'J' , 'L'];
-
-    return (tetrominoKindList[randomIntFromInterval(0, 6)])
-}
-
-export function getRandomPieceArray() {
-  let array: TetrominoKind[] = [];
-
-  for(let i = 0;i < 500; i++) {
-    array.push(getRandomPiece());
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  
+  for (let currentIndex = shuffled.length - 1; currentIndex > 0; currentIndex--) {
+    const randomIndex = Math.floor(Math.random() * (currentIndex + 1));
+    
+    const swapValue = shuffled[currentIndex];
+    shuffled[currentIndex] = shuffled[randomIndex];
+    shuffled[randomIndex] = swapValue;
   }
-  return (array)
+  
+  return shuffled;
+}
+
+function createBag(): TetrominoKind[] {
+  const bag: TetrominoKind[] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+  return shuffleArray(bag);
+}
+
+export function getRandomPieceArray(): TetrominoKind[] {
+  let array: TetrominoKind[] = [];
+  let numberOfBags = 30;
+
+  for (let i = 0; i < numberOfBags; i++) {
+    array.push(...createBag());
+  }
+  
+  console.log('[SERVER] Generated piece bags. First 20 pieces:', array.slice(0, 20));
+  return array;
 }
