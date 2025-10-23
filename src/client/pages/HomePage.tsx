@@ -9,21 +9,21 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [roomSetupExpanded, setRoomSetupExpanded] = useState(false);
 
-  const checkUsername = (e: React.FormEvent) => {
+  const checkRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!room || !player) {
       setError('Both the room id and username are mandatory')
       return;
     }
-    socket.emit('checkUsername', { roomId: room, username: player });
+    socket.emit('checkRoom', { roomId: room, username: player });
   };
 
   socket.on('canJoin', () => {
-    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
+    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`, {state: { roomChecked: true }});
   })
 
-  socket.on('cannotJoin', () => {
-    setError('There already is a player with this username in the room')
+  socket.on('cannotJoin', (message) => {
+    setError(message);
   })
 
   const goToSoloGame = () => {
@@ -45,7 +45,7 @@ export default function HomePage() {
           }
         });
 
-		socket.on('canJoin', () => {
+		  socket.on('canJoin', () => {
           navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
         });
       });
@@ -53,41 +53,41 @@ export default function HomePage() {
       socket.emit('gameStart', soloRoom);
     });
 
-    socket.emit('checkUsername', { roomId: soloRoom, username: soloPlayer });
+    socket.emit('checkRoom', { roomId: soloRoom, username: soloPlayer });
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-slate-100 p-4">
-      <div className="w-full max-w-md bg-slate-800 rounded-lg shadow p-6">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow p-6">
         {!roomSetupExpanded ? (
           <div>
             <h1 className="text-2xl font-semibold">Home</h1>
-            <p className="text-sm text-slate-300 mt-1">What type of tetris would you like to play ?</p>
+            <p className="text-sm text-gray-400 dark:text-slate-300 mt-1">What type of tetris would you like to play ?</p>
             <button
               onClick={() => goToSoloGame()}
-              className='w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 py-2 mt-4 font-medium'
+              className='w-full rounded bg-indigo-500 hover:bg-indigo-600 text-slate-100 px-4 py-2 mt-4 font-medium'
             >
               Solo
             </button>
             <button
               onClick={() => setRoomSetupExpanded(true)}
-              className='w-full rounded bg-orange-500 hover:bg-orange-600 px-4 py-2 mt-4 font-medium'
+              className='w-full rounded bg-orange-500 hover:bg-orange-600 text-slate-100 px-4 py-2 mt-4 font-medium'
             >
               Multi
             </button>
           </div>
         ) : (
-          <form onSubmit={checkUsername} className="mt-2 space-y-4">
+          <form onSubmit={checkRoom} className="mt-2 space-y-4">
             <div className='flex flex-col gap-4'>
               <div>
                 <h1 className="text-2xl font-semibold">Game setup</h1>
-                <p className="text-sm text-slate-300 mt-1">Setup username and room id</p>
+                <p className="text-sm text-gray-400 dark:text-slate-300 mt-1">Setup username and room id</p>
                 <p className='text-sm text-red-400 mt-2'>{ error }</p>
               </div>
               <div>
                 <label className="block text-sm mb-1">Username</label>
                 <input
-                  className="w-full rounded border border-slate-600 bg-slate-700 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded bg-pink-200 dark:bg-slate-700 px-3 py-2 outline-none focus:ring-2 dark:focus:ring-indigo-500"
                   value={player}
                   onChange={(e) => setPlayer(e.target.value)}
                   placeholder="player name"
@@ -96,7 +96,7 @@ export default function HomePage() {
               <div>
                 <label className="block text-sm mb-1">Room</label>
                 <input
-                  className="w-full rounded border border-slate-600 bg-slate-700 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded bg-pink-200 dark:bg-slate-700 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
                   value={room}
                   onChange={(e) => setRoom(e.target.value)}
                   placeholder="room name"
@@ -104,14 +104,14 @@ export default function HomePage() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
+                className="w-full rounded text-slate-100 bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
               >
                 Join / Create Game
               </button>
             </div>
             <button
               onClick={() => setRoomSetupExpanded(false)}
-              className='text-sm text-slate-300 hover:underline'
+              className='text-sm  text-gray-400 dark:text-slate-300 hover:underline'
             >
               Go back to home
             </button>

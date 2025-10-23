@@ -1,12 +1,11 @@
-// Project board + active piece onto a renderable cell grid
-import type { Board, Piece } from '../game/types.ts';
-import { SHAPES } from '../game/constants.ts';
+import type { Board, Piece } from './types.ts';
+import { SHAPES, TETROMINO_SIZE } from './constants.ts';
 
 export function boardToCells(board: Board, activePiece: Piece): Board {
   const renderGrid = board.map((boardRow) => [...boardRow]);
   const rotatedShape = SHAPES[activePiece.kind][activePiece.rotation];
-  for (let pieceRow = 0; pieceRow < 4; pieceRow++) {
-    for (let pieceCol = 0; pieceCol < 4; pieceCol++) {
+  for (let pieceRow = 0; pieceRow < TETROMINO_SIZE; pieceRow++) {
+    for (let pieceCol = 0; pieceCol < TETROMINO_SIZE; pieceCol++) {
       if (!rotatedShape[pieceRow][pieceCol]) continue;
       const boardRow = activePiece.y + pieceRow;
       const boardCol = activePiece.x + pieceCol;
@@ -22,5 +21,4 @@ export function boardToCells(board: Board, activePiece: Piece): Board {
   }
   return renderGrid;
 }
-
 

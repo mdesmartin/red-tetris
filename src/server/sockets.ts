@@ -43,14 +43,16 @@ export function setSocks(io: Server) {
     //WHEN A PLAYER IS JOINING OR CREATING A ROOM
     //CHECK TO SEE IF THERE IS NO PLAYER WITH THE SAME USERNAME IF THE ROOM EXISTS
 
-    socket.on('checkUsername', ({ roomId, username }: JoinRoomInput) => {
+    socket.on('checkRoom', ({ roomId, username }: JoinRoomInput) => {
       let room = rooms[roomId];
-      if (room && room.playersUsernames.some(player => player.username === username)) {
-        socket.emit('cannotJoin');
+      if (room && (room.playersUsernames.some(player => player.username === username) || room.playersId.length >= 4)) {
+        if(room.playersId.length >= 4)
+          socket.emit('cannotJoin', "The room is full");
+        else if (room.playersUsernames.some(player => player.username === username))
+          socket.emit('cannotJoin', "There already is a player with this username in the room");
       }
-      else {
+      else
         socket.emit('canJoin');
-      }
     })
 
     // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
@@ -79,7 +81,6 @@ export function setSocks(io: Server) {
           players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
         }
       }
-      socket.emit('roomJoin', room);
       for (let player of rooms[room.id].playersId) {
         io.to(player).emit('roomJoin', room);
       }
@@ -124,6 +125,7 @@ export function setSocks(io: Server) {
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
     socket.on('gameStart', (roomId: string) => {
+      rooms[roomId].inGame = true;
       for(let player of rooms[roomId].playersId) {
           io.to(player).emit('gameStart', tetrominos[roomId][0])
           players[player].tetrominoIndex = 1;
@@ -135,17 +137,19 @@ export function setSocks(io: Server) {
     // WHEN A TETRIMINO IS PLACED
     // A SPECTRUM OF IS BOARD IS SENT TO EVERY OTHER PLAYER
     socket.on('spectrum', (spectrum: Spectrum)=> {
-      for(let player of rooms[spectrum.roomId].playersId) {
-          if (player !== socket.id)
-              io.to(player).emit('spectrum', { ...spectrum, playerUsername: players[socket.id].username })
-          else {
-            if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length) {
-              tetrominos[spectrum.roomId].push(...getRandomPieceArray())
+      if (rooms[spectrum.roomId]) {
+        for(let player of rooms[spectrum.roomId].playersId) {
+            if (player !== socket.id)
+                io.to(player).emit('spectrum', { ...spectrum, playerUsername: players[socket.id].username })
+            else {
+              if (players[player].tetrominoIndex >= tetrominos[spectrum.roomId].length) {
+                tetrominos[spectrum.roomId].push(...getRandomPieceArray())
+              }
+              const nextTetromino = tetrominos[spectrum.roomId][players[player].tetrominoIndex];
+              socket.emit('tetronimo', nextTetromino)
+              players[player].tetrominoIndex++;
             }
-            const nextTetromino = tetrominos[spectrum.roomId][players[player].tetrominoIndex];
-            socket.emit('tetronimo', nextTetromino)
-            players[player].tetrominoIndex++;
-          }
+        }
       }
     })
 
@@ -162,11 +166,13 @@ export function setSocks(io: Server) {
     // WHEN A PLAYER'S SCORE CHANGES
     // A SCORE UPDATE IS SENT TO ALL PLAYERS IN THE ROOM
     socket.on('scoreUpdate', (scoreUpdate: ScoreUpdate) => {
-      for(let player of rooms[scoreUpdate.roomId].playersId) {
-          io.to(player).emit('scoreUpdate', { 
-            ...scoreUpdate, 
-            playerUsername: players[socket.id].username 
-          })
+      if (rooms[scoreUpdate.roomId]) {
+        for(let player of rooms[scoreUpdate.roomId].playersId) {
+            io.to(player).emit('scoreUpdate', { 
+              ...scoreUpdate, 
+              playerUsername: players[socket.id].username 
+            })
+        }
       }
     })
 
@@ -178,9 +184,10 @@ export function setSocks(io: Server) {
     socket.on('playerLoss', (roomId: string) => {
       rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id)
       if (rooms[roomId].playing.length === 1) {
-          for(let player of rooms[roomId].playersId) {
-              io.to(player).emit('gameOver', rooms[roomId].playing[0])
-          }
+        for(let player of rooms[roomId].playersId) {
+            io.to(player).emit('gameOver', rooms[roomId].playing[0])
+        }
+        delete rooms[roomId];
       }
     })
 
@@ -190,6 +197,17 @@ export function setSocks(io: Server) {
         if (rooms[roomId].playersId.includes(socket.id)) {
           rooms[roomId].playersId = rooms[roomId].playersId.filter(e => e !== socket.id);
           rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id);
+          if (rooms[roomId].inGame && rooms[roomId].playing.length === 1) {
+              for(let player of rooms[roomId].playersId) {
+                  io.to(player).emit('gameOver', rooms[roomId].playing[0])
+              }
+              delete players[socket.id];
+              for (let player of rooms[roomId].playersId) {
+                delete players[player];
+              }
+              delete rooms[roomId];
+              return ;
+          }
           rooms[roomId].playersUsernames = rooms[roomId].playersUsernames.filter(e => e.username !== players[socket.id].username);
           if (rooms[roomId].host === socket.id) {
             if (rooms[roomId].playersId.length === 0) {

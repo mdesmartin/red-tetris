@@ -19,12 +19,12 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-      <div className="bg-slate-800 rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl border-2 border-yellow-400">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl border-2 border-yellow-400">
         <div className="text-center mb-6">
           <div className="text-5xl font-bold text-yellow-400 mb-2">
             {isWinner ? '🏆 Victory!' : '💀 Game Over'}
           </div>
-          <h2 className="text-3xl font-bold text-white">Final Scores</h2>
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white">Final Scores</h2>
         </div>
         
         <div className="space-y-3">
@@ -40,13 +40,13 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
                 className={`flex items-center justify-between p-4 rounded-lg ${
                   isCurrentPlayer
                     ? 'bg-yellow-400/20 border-2 border-yellow-400'
-                    : 'bg-slate-700'
+                    : 'bg-slate-200 dark:bg-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-4">
                   <div className="text-3xl w-12 text-center">{scoreMedal}</div>
                   <div>
-                    <div className="font-bold text-lg text-white flex items-center gap-2">
+                    <div className="font-bold text-lg text-gray-800 dark:text-white flex items-center gap-2">
                       {playerData.playerUsername}
                       {isCurrentPlayer && (
                         <span className="text-xs bg-yellow-400 text-slate-900 px-2 py-1 rounded">
@@ -87,4 +87,3 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
     </div>
   );
 }
-

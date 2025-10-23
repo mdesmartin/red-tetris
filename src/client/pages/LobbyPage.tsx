@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { Room } from "../../shared/DTO";
 import { socket } from "../socket";
 import { useNavigate } from "react-router-dom";
@@ -22,8 +22,27 @@ export default function LobbyPage() {
     const [error, setError] = useState("");
     const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
 
+    const location = useLocation();
+    const { roomChecked } = location.state || {};
+
     useEffect(() => {
-        socket.emit("roomJoin", { roomId, username });
+        if (!roomChecked) {
+            socket.emit('checkRoom', { roomId, username });
+
+            socket.on('cannotJoin', (message) => {
+                navigate('/');
+                alert("Cannot join room: " + message);
+                return;
+            });
+
+            socket.on('canJoin', () => {
+                socket.emit("roomJoin", { roomId, username });
+            });
+        }
+        else {
+            socket.emit("roomJoin", { roomId, username });
+        }
+
 
         socket.on("roomJoin", (room: Room) => {
             console.log("Room joined:", room);
@@ -46,11 +65,7 @@ export default function LobbyPage() {
             navigate("/");
             alert("You've been kicked from " + roomId);
         });
-
-        return () => {
-            socket.off("roomJoin");
-        };
-    }, [roomId, username]);
+    }, []);
 
     const leaveRoom = () => {
         socket.emit("leaveRoom", { roomId, username });
@@ -71,15 +86,15 @@ export default function LobbyPage() {
 
     return (
         <div className="w-full h-screen flex justify-center items-center">
-            <div className="w-full bg-slate-800 max-w-md rounded-lg shadow p-6">
+            <div className="w-full bg-white dark:bg-slate-800 max-w-md rounded-lg shadow p-6">
                 <h1 className="text-2xl font-semibold">Lobby</h1>
-                <div className="w-full mt-4 flex flex-col border-2 rounded-2xl border-slate-500">
+                <div className="w-full mt-4 flex flex-col border-2 rounded-2xl border-pink-200 dark:border-slate-500">
                     {playersUsernames.map((player: any, index: number) => {
                         if (player.username === username)
                             return (
                                 <div
                                     key={index}
-                                    className="text-green-300 px-4 py-1"
+                                    className="text-green-400 px-4 py-1"
                                 >
                                     {player.username}
                                 </div>
@@ -107,14 +122,14 @@ export default function LobbyPage() {
                     {isAdmin && (
                         <button
                             onClick={() => startGame()}
-                            className="w-full rounded bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
+                            className="w-full rounded text-slate-100 bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
                         >
                             Start Game
                         </button>
                     )}
                     <button
                         onClick={() => leaveRoom()}
-                        className="w-full rounded bg-red-500 hover:bg-red-600 px-4 mt-4 py-2 font-medium"
+                        className="w-full rounded text-slate-100 bg-red-500 hover:bg-red-600 px-4 mt-4 py-2 font-medium"
                     >
                         Leave Room
                     </button>
