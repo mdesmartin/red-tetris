@@ -9,21 +9,21 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [roomSetupExpanded, setRoomSetupExpanded] = useState(false);
 
-  const checkUsername = (e: React.FormEvent) => {
+  const checkRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!room || !player) {
       setError('Both the room id and username are mandatory')
       return;
     }
-    socket.emit('checkUsername', { roomId: room, username: player });
+    socket.emit('checkRoom', { roomId: room, username: player });
   };
 
   socket.on('canJoin', () => {
     navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
   })
 
-  socket.on('cannotJoin', () => {
-    setError('There already is a player with this username in the room')
+  socket.on('cannotJoin', (message) => {
+    setError(message);
   })
 
   const goToSoloGame = () => {
@@ -77,7 +77,7 @@ export default function HomePage() {
             </button>
           </div>
         ) : (
-          <form onSubmit={checkUsername} className="mt-2 space-y-4">
+          <form onSubmit={checkRoom} className="mt-2 space-y-4">
             <div className='flex flex-col gap-4'>
               <div>
                 <h1 className="text-2xl font-semibold">Game setup</h1>

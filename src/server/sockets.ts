@@ -44,20 +44,21 @@ export function setSocks(io: Server) {
     //WHEN A PLAYER IS JOINING OR CREATING A ROOM
     //CHECK TO SEE IF THERE IS NO PLAYER WITH THE SAME USERNAME IF THE ROOM EXISTS
 
-    socket.on('checkUsername', ({ roomId, username }: JoinRoomInput) => {
+    socket.on('checkRoom', ({ roomId, username }: JoinRoomInput) => {
       let room = rooms[roomId];
-      if (room && room.playersUsernames.some(player => player.username === username)) {
-        socket.emit('cannotJoin');
+      if (room && (room.playersUsernames.some(player => player.username === username) || room.playersId.length >= 4)) {
+        if(room.playersId.length >= 4)
+          socket.emit('cannotJoin', "The room is full");
+        else if (room.playersUsernames.some(player => player.username === username))
+          socket.emit('cannotJoin', "There already is a player with this username in the room");
       }
-      else {
+      else
         socket.emit('canJoin');
-      }
     })
 
     // WHEN A PLAYER IS JOINING OR CREATING A ROOM,
     // THE RETURNED DATA HELPS DISPLAYING THE ROOM HUB PAGE
     socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
-      console.log(`${username} is joining room ${roomId}`);
       let room = rooms[roomId];
       if (!room) {
           room = {

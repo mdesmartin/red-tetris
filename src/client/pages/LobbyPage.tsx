@@ -44,7 +44,17 @@ export default function LobbyPage() {
 
         if (!roomId || !username) return;
 
-        socket.emit("roomJoin", { roomId, username });
+        socket.emit('checkRoom', { roomId, username });
+
+        socket.on('cannotJoin', (message) => {
+            navigate('/');
+            alert("Cannot join room: " + message);
+            return;
+        });
+
+        socket.on('canJoin', () => {
+            socket.emit("roomJoin", { roomId, username });
+        });
 
         socket.on("roomJoin", (room: Room) => {
             console.log("Room joined:", room);
