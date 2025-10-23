@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
@@ -31,6 +31,8 @@ export default function App() {
             <Route path=":roomId/:username" element={<LobbyPage />} />
             <Route path="/game" element={<GamePage />} />
             <Route path="/" element={<HomePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+
           </Routes>
         </div>
       </RedirectOnReload>
