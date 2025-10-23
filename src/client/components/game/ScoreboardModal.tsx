@@ -87,4 +87,3 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
     </div>
   );
 }
-

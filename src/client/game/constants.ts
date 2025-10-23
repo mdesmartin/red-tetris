@@ -2,6 +2,12 @@ import type { Board, TetrominoKind, Rotation } from './types.ts';
 
 export const BOARD_ROWS = 20;
 export const BOARD_COLS = 10;
+
+export const TETROMINO_SIZE = 4;
+export const NUM_ROTATIONS = 4;
+
+export const GRAVITY_MS = 700; // Time in ms between automatic piece drops
+
 export const EMPTY_ROW: 0[] = Array.from({ length: BOARD_COLS }, () => 0 as const);
 export const EMPTY_BOARD: Board = Array.from({ length: BOARD_ROWS }, () => [...EMPTY_ROW]);
 
@@ -192,30 +198,41 @@ export const SHAPES: Record<TetrominoKind, Record<Rotation, number[][]>> = {
 };
 
 const STANDARD_WALL_KICKS: Record<string, [number, number][]> = {
-  '0->1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
-  '1->0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
-  '1->2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
-  '2->1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
-  '2->3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
-  '3->2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
-  '3->0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
-  '0->3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+	'0->1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+	'1->0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+	'1->2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+	'2->1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+	'2->3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+	'3->2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+	'3->0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+	'0->3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
 };
 
 export const WALL_KICKS: Record<Exclude<TetrominoKind, 'O'>, Record<string, [number, number][]>> = {
-  I: {
-    '0->1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
-    '1->0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
-    '1->2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
-    '2->1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
-    '2->3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
-    '3->2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
-    '3->0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
-    '0->3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
-  },
-  J: STANDARD_WALL_KICKS,
-  L: STANDARD_WALL_KICKS,
-  S: STANDARD_WALL_KICKS,
-  T: STANDARD_WALL_KICKS,
-  Z: STANDARD_WALL_KICKS,
+	I: {
+		'0->1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+		'1->0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+		'1->2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+		'2->1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+		'2->3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+		'3->2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+		'3->0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+		'0->3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+	},
+	J: STANDARD_WALL_KICKS,
+	L: STANDARD_WALL_KICKS,
+	S: STANDARD_WALL_KICKS,
+	T: STANDARD_WALL_KICKS,
+	Z: STANDARD_WALL_KICKS,
+};
+
+export const TETROMINO_COLORS: Record<TetrominoKind | 'G', string> = {
+  I: 'bg-cyan-400',
+  O: 'bg-yellow-400',
+  T: 'bg-purple-500',
+  S: 'bg-green-500',
+  Z: 'bg-red-500',
+  J: 'bg-blue-500',
+  L: 'bg-orange-500',
+  G: 'bg-gray-600',
 };

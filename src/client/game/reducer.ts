@@ -1,4 +1,3 @@
-// Game reducer orchestrating rules; no side effects
 import { EMPTY_BOARD } from './constants.ts';
 import { clearLines, collides, merge, move, rotate, addPenaltyLines } from './rules.ts';
 import { spawnPiece } from './spawn.ts';
@@ -75,10 +74,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const { newBoard, cleared } = clearLines(merged);
       const earnedScore = calculateScore(cleared);
       const nextIdx = state.queueIndex + 1;
-      console.log('[REDUCER HARD_DROP] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
       
       if (!state.queue[nextIdx]) {
-        console.log('[REDUCER HARD_DROP] No next piece available! Waiting...');
         return { ...state, board: newBoard, lastClearedLines: cleared, score: state.score + earnedScore };
       }
       
@@ -94,10 +91,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const { newBoard, cleared } = clearLines(merged);
       const earnedScore = calculateScore(cleared);
       const nextIdx = state.queueIndex + 1;
-      console.log('[REDUCER TICK] Current index:', state.queueIndex, 'Next index:', nextIdx, 'Queue length:', state.queue.length, 'Next piece:', state.queue[nextIdx]);
       
       if (!state.queue[nextIdx]) {
-        console.log('[REDUCER TICK] No next piece available! Waiting...');
         return { ...state, board: newBoard, lastClearedLines: cleared, score: state.score + earnedScore };
       }
       
@@ -145,5 +140,3 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
   }
 }
-
-
