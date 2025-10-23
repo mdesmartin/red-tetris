@@ -13,7 +13,7 @@ type Props = {
 
 export function OpponentsList({ opponents }: Props) {
   return (
-    <aside className="bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
+    <aside className="bg-white dark:bg-slate-800 rounded-lg p-4 overflow-hidden flex flex-col">
       <h2 className="text-sm text-slate-300 mb-3">Opponents ({opponents.size})</h2>
       <div className="space-y-4 overflow-auto pr-2">
         {Array.from(opponents.values()).map((opponent) => {
@@ -23,12 +23,12 @@ export function OpponentsList({ opponents }: Props) {
               <div className="w-full">
                 <div className="aspect-[1/2] max-w-full" style={{ height: '160px' }}>
                   <div
-                    className="grid gap-px bg-slate-700 h-full w-full"
+                    className="grid gap-px bg-white dark:bg-slate-700 h-full w-full"
                     style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
                   >
                     {opponent.board.map((row, ri) =>
                       row.map((cell, ci) => {
-                        const className = cell === 0 ? 'bg-slate-900' : TETROMINO_COLORS[cell as keyof typeof TETROMINO_COLORS] ?? 'bg-indigo-500';
+                        const className = cell === 0 ? 'bg-purple-100 dark:bg-slate-900' : TETROMINO_COLORS[cell as keyof typeof TETROMINO_COLORS] ?? 'bg-indigo-500';
                         return <div key={`${ri}-${ci}`} className={className} />;
                       })
                     )}

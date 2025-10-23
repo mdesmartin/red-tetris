@@ -21,12 +21,12 @@ export function GameBoard({ cells, score }: Props) {
           style={{ height: 'calc(100vh - 160px)' }}
         >
           <div
-            className="grid gap-px bg-slate-700 h-full w-full"
+            className="grid gap-px bg-white dark:bg-slate-700 h-full w-full"
             style={{ gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(20, 1fr)' }}
           >
             {cells.map((row, ri) =>
               row.map((cell, ci) => {
-                const className = cell === 0 ? 'bg-slate-900' : TETROMINO_COLORS[cell as keyof typeof TETROMINO_COLORS] ?? 'bg-indigo-500';
+                const className = cell === 0 ? 'bg-purple-100 dark:bg-slate-900' : TETROMINO_COLORS[cell as keyof typeof TETROMINO_COLORS] ?? 'bg-indigo-500';
                 return <div key={`${ri}-${ci}`} className={className} />;
               })
             )}

@@ -75,11 +75,11 @@ export default function GamePage() {
   }, [playerScores, state.score, player]);
 
   return (
-    <div className="h-screen bg-slate-900 text-slate-100 flex flex-col">
+    <div className="h-screen flex flex-col">
       <header className="flex items-center justify-between max-w-6xl w-full mx-auto px-4 py-3">
         <h1 className="text-xl font-semibold">Red Tetris</h1>
         {!soloGame && (
-          <div className="text-sm text-slate-300">
+          <div className="text-sm text-gray-400 dark:text-slate-300">
             Room: <strong>{room}</strong> · Player: <strong>{player}</strong>
             {state.status === "gameover" ? " · Game Over" : ""}
           </div>
@@ -94,7 +94,7 @@ export default function GamePage() {
         <section
           className={`${
             soloGame ? "" : "lg:col-span-2"
-          } bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}
+          } bg-white dark:bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}
         >
           <GameBoard cells={cells} score={state.score} />
           <GameOverlay status={state.status} isWinner={isWinner} />
@@ -106,16 +106,6 @@ export default function GamePage() {
         <Link to={soloGame ? "/" : "/lobby"} className="hover:underline">
           {soloGame ? "Back to Home" : "Back to Lobby"}
         </Link>
-        <button
-          className="ml-2 text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600"
-          onClick={() => {
-            const newBoard = state.board.map((r) => [...r]);
-            if (newBoard.length) newBoard[0] = newBoard[0].map(() => "I");
-            dispatch({ type: "SET_BOARD", board: newBoard });
-          }}
-        >
-          Debug: Fill top row
-        </button>
       </footer>
 
       <ScoreboardModal

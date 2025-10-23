@@ -37,7 +37,7 @@ export function GameOverlay({ status, isWinner }: Props) {
         <div className="text-lg text-slate-300 mt-2">You lost!</div>
         <Link 
           to="/" 
-          className="mt-6 inline-block px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg font-semibold transition-colors"
+          className="mt-6 inline-block px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg font-semibold transition-colors"
         >
           Back to Home
         </Link>
