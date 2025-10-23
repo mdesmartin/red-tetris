@@ -45,7 +45,7 @@ export default function HomePage() {
           }
         });
 
-		socket.on('canJoin', () => {
+		  socket.on('canJoin', () => {
           navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
         });
       });
@@ -53,7 +53,7 @@ export default function HomePage() {
       socket.emit('gameStart', soloRoom);
     });
 
-    socket.emit('checkUsername', { roomId: soloRoom, username: soloPlayer });
+    socket.emit('checkRoom', { roomId: soloRoom, username: soloPlayer });
   }
 
   return (
