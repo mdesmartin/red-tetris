@@ -22,17 +22,23 @@ function RedirectOnReload({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path=":roomId/:username" element={<LobbyPage />} />
+      <Route path="/game" element={<GamePage />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <RedirectOnReload>
         <div className="min-h-screen bg-pink-100 text-gray-600 dark:bg-slate-900 dark:text-slate-100">
-          <Routes>
-            <Route path=":roomId/:username" element={<LobbyPage />} />
-            <Route path="/game" element={<GamePage />} />
-            <Route path="/" element={<HomePage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <AppRoutes />
         </div>
       </RedirectOnReload>
     </BrowserRouter>
