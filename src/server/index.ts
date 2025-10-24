@@ -3,7 +3,6 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { setSocks } from './sockets.ts';
 
 
@@ -17,11 +16,8 @@ const io = new Server(httpServer, {
 });
 const PORT = 3001;
 
-// Serve static files from the Vite build
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-app.use(express.static(path.join(__dirname, '../../dist')));
+const distPath = path.join(process.cwd(), 'dist');
+app.use(express.static(distPath));
 
 // WebSocket setup
 setSocks(io);
