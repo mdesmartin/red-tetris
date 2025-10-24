@@ -61,6 +61,17 @@ export default function GamePage() {
       score: state.score,
     });
 
+    if (localStorage.getItem("highscore")) {
+      const highscore = parseInt(localStorage.getItem("highscore") || "0", 10);
+      if (state.score > highscore) {
+        localStorage.setItem("highscore", state.score.toString());
+      }
+    }
+    else
+      localStorage.setItem("highscore", state.score.toString());
+
+
+
     playerScores.forEach((value, playerId) => {
       if (playerId !== socket.id) {
         scores.push({
@@ -96,7 +107,7 @@ export default function GamePage() {
             soloGame ? "" : "lg:col-span-2"
           } bg-white dark:bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}
         >
-          <GameBoard cells={cells} score={state.score} />
+          <GameBoard cells={cells} score={state.score} soloGame={soloGame} />
           <GameOverlay status={state.status} isWinner={isWinner} />
         </section>
         {!soloGame && <OpponentsList opponents={opponentBoards} />}
