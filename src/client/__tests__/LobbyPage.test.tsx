@@ -96,7 +96,8 @@ test('renders players and admin controls after roomJoin and kick emits correct p
     playersUsernames: [
       { username: 'Alice', socketId: 's1' },
       { username: 'Bob', socketId: 's2' }
-    ]
+    ],
+    hardcoreMode: false,
   };
 
   act(() => {
@@ -128,7 +129,8 @@ test('startGame shows validation error when only 1 player and does not emit game
   // server returns single-player room and host equals socket id
   const room = {
     host: mockSocket.id,
-    playersUsernames: [{ username: 'Alice', socketId: 's1' }]
+    playersUsernames: [{ username: 'Alice', socketId: 's1' }],
+    hardcoreMode: false,
   };
 
   act(() => {
@@ -150,15 +152,15 @@ test('startGame shows validation error when only 1 player and does not emit game
   expect(gameStartCall).toBeUndefined();
 });
 
-test('gameStart event navigates to /game with expected state', async () => {
+test('gameStart event navigates to /game with expected state (object payload)', async () => {
   // use default params
   mockLocationState = { roomChecked: true };
 
   render(<LobbyPage />);
 
-  // simulate server gameStart with a tetromino kind
+  // simulate server gameStart with an object payload including hardcoreMode
   act(() => {
-    mockSocket.__trigger('gameStart', 'T');
+    mockSocket.__trigger('gameStart', { firstTetromino: 'T', hardcoreMode: true });
   });
 
   expect(mockNavigate).toHaveBeenCalledWith('/game', {
@@ -166,6 +168,7 @@ test('gameStart event navigates to /game with expected state', async () => {
       room: mockRoomId,
       player: mockUsername,
       firstTetromino: 'T',
+      hardcoreMode: true,
     },
   });
 });
@@ -199,4 +202,59 @@ test('cannotJoin triggers navigate to / and shows alert', async () => {
 
   expect(mockNavigate).toHaveBeenCalledWith('/');
   expect((window as any).alert).toHaveBeenCalledWith('Cannot join room: room full');
+});
+
+test('canJoin triggers roomJoin emit when not pre-checked', async () => {
+  mockLocationState = undefined;
+
+  render(<LobbyPage />);
+
+  // initial checkRoom emit
+  expect(mockSocket.emit).toHaveBeenCalledWith('checkRoom', { roomId: mockRoomId, username: mockUsername });
+
+  // when server says canJoin, component should emit roomJoin
+  act(() => {
+    mockSocket.__trigger('canJoin');
+  });
+
+  expect(mockSocket.emit).toHaveBeenCalledWith('roomJoin', { roomId: mockRoomId, username: mockUsername });
+});
+
+test('toggleHardcoreMode emits toggleHardcoreMode when admin clicks checkbox', async () => {
+  mockLocationState = { roomChecked: true };
+
+  render(<LobbyPage />);
+
+  // provide a room where current socket is host and hardcoreMode is false
+  const room = {
+    host: mockSocket.id,
+    playersUsernames: [{ username: 'Alice', socketId: 's1' }, { username: 'Bob', socketId: 's2' }],
+    hardcoreMode: false,
+  };
+
+  act(() => {
+    mockSocket.__trigger('roomJoin', room);
+  });
+
+  // checkbox should be present and not checked
+  const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
+  expect(checkbox).toBeInTheDocument();
+  expect(checkbox.checked).toBe(false);
+
+  // clicking the checkbox should emit toggleHardcoreMode with roomId
+  fireEvent.click(checkbox);
+  expect(mockSocket.emit).toHaveBeenCalledWith('toggleHardcoreMode', mockRoomId);
+});
+
+test('kicked event navigates to / and shows kicked alert', async () => {
+  mockLocationState = { roomChecked: true };
+
+  render(<LobbyPage />);
+
+  act(() => {
+    mockSocket.__trigger('kicked');
+  });
+
+  expect(mockNavigate).toHaveBeenCalledWith('/');
+  expect((window as any).alert).toHaveBeenCalledWith("You've been kicked from " + mockRoomId);
 });

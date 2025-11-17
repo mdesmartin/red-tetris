@@ -10,7 +10,7 @@ const makeEmptyBoard = () => Array.from({ length: 20 }, () => Array.from({ lengt
 describe('GameBoard', () => {
   test('renders title and score', () => {
   const board = makeEmptyBoard();
-  render(<GameBoard cells={board as any} score={123} />);
+  render(<GameBoard soloGame={false} cells={board as any} score={123} />);
 
     // Title and score should be visible
     expect(screen.getByText(/Your Board \(10×20\)/i)).toBeInTheDocument();
@@ -19,7 +19,7 @@ describe('GameBoard', () => {
 
   test('renders 10×20 = 200 cells and empty cells have empty-class', () => {
   const board = makeEmptyBoard();
-  const { container } = render(<GameBoard cells={board as any} score={0} />);
+  const { container } = render(<GameBoard soloGame={false} cells={board as any} score={0} />);
 
     // The grid container has the `grid` class; each cell is a direct child div
     const grid = container.querySelector('.grid');
@@ -39,7 +39,7 @@ describe('GameBoard', () => {
     // place a numeric non-zero value at row 0 col 0
     board[0][0] = 1 as any;
 
-  const { container } = render(<GameBoard cells={board as any} score={0} />);
+  const { container } = render(<GameBoard soloGame={false} cells={board as any} score={0} />);
     const grid = container.querySelector('.grid')!;
     const firstCell = grid.querySelector(':scope > div')!;
 
