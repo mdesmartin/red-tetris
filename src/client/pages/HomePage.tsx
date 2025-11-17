@@ -35,12 +35,13 @@ export default function HomePage() {
     socket.once('canJoin', () => {
       socket.emit('roomJoin', { roomId: soloRoom, username: soloPlayer });
 
-      socket.once('gameStart', (firstTetromino) => {
+      socket.once('gameStart', (obj) => {
         navigate("/game", {
           state: { 
             room: soloRoom, 
             player: soloPlayer, 
-            firstTetromino,
+            firstTetromino: obj.firstTetromino,
+            hardcoreMode: obj.hardcoreMode,
             soloGame: true 
           }
         });

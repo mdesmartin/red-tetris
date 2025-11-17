@@ -53,7 +53,7 @@ const mockSocket: any = {
 };
 
 // Mock the socket module
-jest.mock('../socket', () => ({ socket: mockSocket }));
+jest.mock('../../socket', () => ({ socket: mockSocket }));
 
 // Prepare mocks for react-router-dom
 const mockNavigate = jest.fn();
@@ -68,7 +68,7 @@ jest.mock('react-router-dom', () => ({
 }));
 
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import LobbyPage from '../pages/LobbyPage';
+import LobbyPage from '../../pages/LobbyPage';
 
 beforeEach(() => {
   mockSocket.__reset();
