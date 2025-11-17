@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
 import LobbyPage from './pages/LobbyPage.tsx';
+import '@google/model-viewer';
+
 
 function RedirectOnReload({ children }: { children: React.ReactNode }) {
   const location = useLocation();

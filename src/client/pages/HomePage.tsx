@@ -58,8 +58,14 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
+      <model-viewer
+        src="/discoball.glb"
+        alt="A 3D model of a robot"
+        auto-rotate
+        style={{ width: "800px", height: "800px", position: "absolute"}}
+      ></model-viewer>
+      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow p-6 z-10">
         {!roomSetupExpanded ? (
           <div>
             <h1 className="text-2xl font-semibold">Home</h1>
