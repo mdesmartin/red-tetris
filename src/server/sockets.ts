@@ -67,7 +67,8 @@ export function setSocks(io: Server) {
               inGame: false,
               playersUsernames: [{username, socketId: socket.id}],
               playersId: [socket.id],
-              playing: [socket.id]
+              playing: [socket.id],
+              hardcoreMode: false
           }
           rooms[roomId] = room;
           tetrominos[roomId] = getRandomPieceArray();
@@ -122,12 +123,26 @@ export function setSocks(io: Server) {
       delete players[kickedPlayer]
     })
 
+    // WHEN THE HOST TOGGLES HARDCORE MODE
+    socket.on('toggleHardcoreMode', (roomId: string) => {
+      let room = rooms[roomId];
+      if (room && room.host === socket.id) {
+        room.hardcoreMode = !room.hardcoreMode;
+        for (let player of room.playersId) {
+          io.to(player).emit('roomJoin', room);
+        }
+      }
+    })
+
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
     socket.on('gameStart', (roomId: string) => {
       rooms[roomId].inGame = true;
       for(let player of rooms[roomId].playersId) {
-          io.to(player).emit('gameStart', tetrominos[roomId][0])
+          io.to(player).emit('gameStart', { 
+            firstTetromino: tetrominos[roomId][0],
+            hardcoreMode: rooms[roomId].hardcoreMode
+          })
           players[player].tetrominoIndex = 1;
       }
     })

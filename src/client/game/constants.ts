@@ -6,7 +6,11 @@ export const BOARD_COLS = 10;
 export const TETROMINO_SIZE = 4;
 export const NUM_ROTATIONS = 4;
 
-export const GRAVITY_MS = 700; // Time in ms between automatic piece drops
+export const GRAVITY_MS = 700;
+
+export const ACCELERATION_INTERVAL_MS = 15000;
+export const ACCELERATION_MULTIPLIER = 0.8; // 20% faster
+export const MIN_TICK_SPEED = 150;
 
 export const EMPTY_ROW: 0[] = Array.from({ length: BOARD_COLS }, () => 0 as const);
 export const EMPTY_BOARD: Board = Array.from({ length: BOARD_ROWS }, () => [...EMPTY_ROW]);

@@ -21,6 +21,7 @@ export default function LobbyPage() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [error, setError] = useState("");
     const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
+    const [hardcoreMode, setHardcoreMode] = useState(false);
 
     const location = useLocation();
     const { roomChecked } = location.state || {};
@@ -49,14 +50,16 @@ export default function LobbyPage() {
             if (room.host === socket.id) setIsAdmin(true);
             console.log(room.playersUsernames);
             setPlayersUsernames(room.playersUsernames);
+            setHardcoreMode(room.hardcoreMode);
         });
 
-        socket.on("gameStart", (tetromino: TetrominoKind) => {
+        socket.on("gameStart", (data: { firstTetromino: TetrominoKind, hardcoreMode: boolean }) => {
             navigate("/game", {
                 state: {
                     room: roomId,
                     player: username,
-                    firstTetromino: tetromino,
+                    firstTetromino: data.firstTetromino,
+                    hardcoreMode: data.hardcoreMode,
                 },
             });
         });
@@ -82,6 +85,10 @@ export default function LobbyPage() {
 
     const kick = (kickedPlayer: string) => {
         socket.emit("kick", { kickedPlayer, roomId });
+    };
+
+    const toggleHardcoreMode = () => {
+        socket.emit("toggleHardcoreMode", roomId);
     };
 
     return (
@@ -120,12 +127,30 @@ export default function LobbyPage() {
                 <p className="text-sm text-red-400 mt-2">{error}</p>
                 <div className="w-full">
                     {isAdmin && (
-                        <button
-                            onClick={() => startGame()}
-                            className="w-full rounded text-slate-100 bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
-                        >
-                            Start Game
-                        </button>
+                        <>
+                            <div className="mt-4 p-3 bg-pink-100 dark:bg-slate-700 rounded-lg">
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <div>
+                                        <span className="font-medium">Hardcore Mode</span>
+                                        <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                                            Progressive speed increase every 15 seconds
+                                        </p>
+                                    </div>
+                                    <input
+                                        type="checkbox"
+                                        checked={hardcoreMode}
+                                        onChange={toggleHardcoreMode}
+                                        className="w-5 h-5 accent-indigo-500 cursor-pointer"
+                                    />
+                                </label>
+                            </div>
+                            <button
+                                onClick={() => startGame()}
+                                className="w-full rounded text-slate-100 bg-indigo-500 hover:bg-indigo-600 px-4 mt-4 py-2 font-medium"
+                            >
+                                Start Game
+                            </button>
+                        </>
                     )}
                     <button
                         onClick={() => leaveRoom()}

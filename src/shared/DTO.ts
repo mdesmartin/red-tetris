@@ -7,7 +7,8 @@ export interface Room {
     playersId: string[];
     playersUsernames: { username: string; socketId: string }[];
     inGame: boolean;
-    playing: string[]; //List of user id that are not eliminated
+    playing: string[];
+    hardcoreMode: boolean;
 }
 
 export interface Spectrum {

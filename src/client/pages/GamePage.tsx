@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { useMemo, useReducer, useEffect } from "react";
-import { GRAVITY_MS } from "../game/constants.ts";
+import { useMemo, useReducer, useState, useEffect } from "react";
 import { createInitialState, gameReducer } from "../game/reducer.ts";
 import { boardToCells } from "../game/boardToCells.ts";
 import { useKeyboard } from "../hooks/useKeyboard.ts";
 import { useGameSocket } from "../hooks/useGameSocket.ts";
+import { useGameAcceleration } from "../hooks/useGameAcceleration.ts";
 import { socket } from "../socket.ts";
 import { ScoreboardModal } from "../components/game/ScoreboardModal.tsx";
 import { GameBoard } from "../components/game/GameBoard.tsx";
@@ -13,7 +13,7 @@ import { OpponentsList } from "../components/game/OpponentsList.tsx";
 
 export default function GamePage() {
   const location = useLocation();
-  const { soloGame, room, player, firstTetromino } = location.state || {};
+  const { soloGame, room, player, firstTetromino, hardcoreMode } = location.state || {};
 
   const initial = useMemo(
     () =>
@@ -23,6 +23,7 @@ export default function GamePage() {
     []
   );
   const [state, dispatch] = useReducer(gameReducer, initial);
+  const [gameFinished, setGameFinished] = useState(false);
 
   useKeyboard(dispatch);
 
@@ -37,11 +38,23 @@ export default function GamePage() {
     });
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      dispatch({ type: "TICK" });
-    }, GRAVITY_MS);
-    return () => clearInterval(interval);
-  }, []);
+    if (showScoreboard && !soloGame) {
+      setGameFinished(true);
+    }
+  }, [showScoreboard, soloGame]);
+
+  const shouldTick = useMemo(() => {
+    if (soloGame) {
+      return state.status === 'playing';
+    }
+    return state.status === 'playing' && !gameFinished;
+  }, [soloGame, state.status, gameFinished]);
+
+  useGameAcceleration({
+    enabled: shouldTick,
+    enableAcceleration: hardcoreMode || false,
+    onTick: () => dispatch({ type: "TICK" }),
+  });
 
   const cells = useMemo(
     () => boardToCells(state.board, state.active),
