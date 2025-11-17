@@ -105,8 +105,8 @@ describe('setSocks WebSocket handlers', () => {
     // Host (socketA) starts the game
     // Note: sockets in room should receive gameStart with first tetromino 'I'
     socketA.trigger('gameStart', 'room1');
-    expect(socketA.emitted.some(e => e.event === 'gameStart' && e.payload === 'I')).toBeTruthy();
-    expect(socketB.emitted.some(e => e.event === 'gameStart' && e.payload === 'I')).toBeTruthy();
+    expect(socketA.emitted.some(e => e.event === 'gameStart' && e.payload.firstTetromino === 'I')).toBeTruthy();
+    expect(socketB.emitted.some(e => e.event === 'gameStart' && e.payload.firstTetromino === 'I')).toBeTruthy();
 
     // Clear collected emitted arrays before next interactions for clarity
     socketA.emitted.length = 0;
