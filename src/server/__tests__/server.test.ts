@@ -17,8 +17,9 @@ describe('src/server/index.ts bootstrap', () => {
     // mock http.createServer -> returns mockServer
     mockServer = {
       // prefix unused param with underscore to avoid TS6133
-      listen: jest.fn((_port: number, cb?: () => void) => {
-        if (typeof cb === 'function') cb();
+      listen: jest.fn((_port: number, _hostOrCb?: string | (() => void), _cb?: () => void) => {
+        const callback = typeof _hostOrCb === 'function' ? _hostOrCb : _cb;
+        if (typeof callback === 'function') callback();
       }),
     };
     jest.doMock('http', () => ({
@@ -60,17 +61,18 @@ describe('src/server/index.ts bootstrap', () => {
     expect(serverArgs[0]).toBe(mockServer);
     expect(serverArgs[1]).toBeDefined();
     expect((serverArgs[1] as any).cors).toBeDefined();
-    expect((serverArgs[1] as any).cors.origin).toBe('http://localhost:5173');
+    expect((serverArgs[1] as any).cors.origin).toBe('*');
 
     // setSocks should be called with the object returned by the ServerMock
     expect(setSocksMock).toHaveBeenCalledTimes(1);
     expect(setSocksMock).toHaveBeenCalledWith(mockIo);
 
-    // httpServer.listen should have been called with port 3001 and a callback
+    // httpServer.listen should have been called with port 3001, host, and a callback
     expect(mockServer.listen).toHaveBeenCalledTimes(1);
     const listenArgs = mockServer.listen.mock.calls[0];
     expect(listenArgs[0]).toBe(3001);
-    expect(typeof listenArgs[1]).toBe('function');
+    expect(listenArgs[1]).toBe('0.0.0.0');
+    expect(typeof listenArgs[2]).toBe('function');
 
     // console.log should have been called indicating the server is running
     expect(consoleLogSpy).toHaveBeenCalled();

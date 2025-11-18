@@ -63,10 +63,10 @@ describe('GamePage', () => {
     );
 
     // header title
-    expect(screen.getByText('Red Tetris')).toBeInTheDocument();
+    expect(screen.getByText('CosmicDiscoTetris ✨')).toBeInTheDocument();
 
     // footer link should point back to home for solo games
-    expect(screen.getByText('Back to Home')).toBeInTheDocument();
+    expect(screen.getByText('← Back to Home')).toBeInTheDocument();
 
     // GameBoard should render with mocked score
     expect(screen.getByTestId('GameBoard')).toHaveTextContent('score:7');
@@ -90,7 +90,7 @@ describe('GamePage', () => {
     );
 
     // Footer should show Back to Lobby in multiplayer
-    expect(screen.getByText('Back to Lobby')).toBeInTheDocument();
+    expect(screen.getByText('← Back to Lobby')).toBeInTheDocument();
 
     // OpponentsList should be present and display count '1'
     expect(screen.getByTestId('OpponentsList')).toHaveTextContent('1');

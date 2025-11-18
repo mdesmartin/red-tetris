@@ -109,7 +109,7 @@ test('renders players and admin controls after roomJoin and kick emits correct p
   expect(screen.getByText('Bob')).toBeInTheDocument();
 
   // admin controls visible (Start Game + kick button)
-  expect(screen.getByRole('button', { name: 'Start Game' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '🚀 Start Game' })).toBeInTheDocument();
 
   // find Bob's kick button (×)
   const kickButtons = screen.getAllByText('×');
@@ -138,7 +138,7 @@ test('startGame shows validation error when only 1 player and does not emit game
   });
 
   // start game button should be visible (admin)
-  const startBtn = screen.getByRole('button', { name: 'Start Game' });
+  const startBtn = screen.getByRole('button', { name: '🚀 Start Game' });
   expect(startBtn).toBeInTheDocument();
 
   // click start game -> should show error and not emit 'gameStart'
@@ -178,7 +178,7 @@ test('leaveRoom emits leaveRoom and navigates to /', async () => {
 
   render(<LobbyPage />);
 
-  const leaveBtn = screen.getByRole('button', { name: 'Leave Room' });
+  const leaveBtn = screen.getByRole('button', { name: '🚪 Leave Room' });
   expect(leaveBtn).toBeInTheDocument();
 
   fireEvent.click(leaveBtn);

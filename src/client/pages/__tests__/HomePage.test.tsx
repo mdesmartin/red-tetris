@@ -46,7 +46,7 @@ describe('HomePage - goToSoloGame', () => {
       </MemoryRouter>
     );
 
-    const soloButton = screen.getByText('Solo');
+    const soloButton = screen.getByText('Single Player');
     fireEvent.click(soloButton);
 
     expect(socket.emit).toHaveBeenCalledWith('checkRoom', {
@@ -75,7 +75,7 @@ describe('HomePage - goToSoloGame', () => {
       </MemoryRouter>
     );
 
-    const soloButton = screen.getByText('Solo');
+    const soloButton = screen.getByText('Single Player');
     fireEvent.click(soloButton);
 
     expect(socket.off).toHaveBeenCalledWith('canJoin');

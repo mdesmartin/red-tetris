@@ -133,12 +133,12 @@ describe('setSocks WebSocket handlers', () => {
     expect(socketA.emitted.some(e => e.event === 'scoreUpdate' && e.payload.playerUsername === 'alice')).toBeTruthy();
     expect(socketB.emitted.some(e => e.event === 'scoreUpdate' && e.payload.playerUsername === 'alice')).toBeTruthy();
 
-    // playerLoss: when B triggers loss, only one playing left -> both receive gameOver with remaining player's id (A)
+    // playerLoss: when B triggers loss, only one playing left -> both receive gameOver with remaining player's winnerId (A)
     socketA.emitted.length = 0;
     socketB.emitted.length = 0;
     socketB.trigger('playerLoss', 'room1');
-    expect(socketA.emitted.some(e => e.event === 'gameOver' && e.payload === 'A')).toBeTruthy();
-    expect(socketB.emitted.some(e => e.event === 'gameOver' && e.payload === 'A')).toBeTruthy();
+    expect(socketA.emitted.some(e => e.event === 'gameOver' && e.payload.winnerId === 'A')).toBeTruthy();
+    expect(socketB.emitted.some(e => e.event === 'gameOver' && e.payload.winnerId === 'A')).toBeTruthy();
   });
 
   it('kick and disconnect behaviors', () => {

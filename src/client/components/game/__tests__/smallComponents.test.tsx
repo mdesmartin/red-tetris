@@ -20,7 +20,7 @@ describe('GameOverlay', () => {
     );
 
     expect(screen.getByText(/You Win!/i)).toBeInTheDocument();
-    expect(screen.getByText(/Congratulations!/i)).toBeInTheDocument();
+    expect(screen.getByText(/Congratulations, cosmic champion!/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to Home/i })).toBeInTheDocument();
   });
 
@@ -32,7 +32,7 @@ describe('GameOverlay', () => {
     );
 
     expect(screen.getByText(/Game Over/i)).toBeInTheDocument();
-    expect(screen.getByText(/You lost!/i)).toBeInTheDocument();
+    expect(screen.getByText(/Better luck next time, space explorer!/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to Home/i })).toBeInTheDocument();
   });
 });
@@ -42,8 +42,9 @@ describe('OpponentsList', () => {
     const map = new Map();
     render(<OpponentsList opponents={map as any} />);
 
-    expect(screen.getByText(/Opponents \(0\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/No opponents yet.../i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Opponents/i })).toBeInTheDocument();
+    expect(screen.getByText('(0)')).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for opponents/i)).toBeInTheDocument();
   });
 
   test('renders a single opponent board and counts cells', () => {
@@ -54,7 +55,8 @@ describe('OpponentsList', () => {
 
     const { container } = render(<OpponentsList opponents={map as any} />);
 
-    expect(screen.getByText(/Opponents \(1\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Opponents/i })).toBeInTheDocument();
+    expect(screen.getByText('(1)')).toBeInTheDocument();
     expect(screen.getByText('op1')).toBeInTheDocument();
 
     // find the grid for opponent board and assert it has 200 children
@@ -63,8 +65,8 @@ describe('OpponentsList', () => {
     const cells = grid!.querySelectorAll(':scope > div');
     expect(cells.length).toBe(200);
 
-    // empty cell should have the empty class
-    expect(cells[1]).toHaveClass('bg-purple-100');
+    // empty cell should have the empty class bg-slate-950/30
+    expect(cells[1]).toHaveClass('bg-slate-950/30');
     // non-zero numeric cell falls back to bg-indigo-500
     expect(cells[0]).toHaveClass('bg-indigo-500');
   });

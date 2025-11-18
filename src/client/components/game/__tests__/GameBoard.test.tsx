@@ -12,8 +12,8 @@ describe('GameBoard', () => {
   const board = makeEmptyBoard();
   render(<GameBoard soloGame={false} cells={board as any} score={123} />);
 
-    // Title and score should be visible
-    expect(screen.getByText(/Your Board \(10×20\)/i)).toBeInTheDocument();
+    // Title and score should be visible (component shows "Player 🕺" when no playerName provided)
+    expect(screen.getByText('Player 🕺')).toBeInTheDocument();
     expect(screen.getByText('123')).toBeInTheDocument();
   });
 
@@ -30,8 +30,9 @@ describe('GameBoard', () => {
     expect(cells.length).toBe(200);
 
     // Empty cell class should include the expected empty background class
-    // (the component sets 'bg-purple-100 dark:bg-slate-900' for empty cells)
-    expect(cells[0]).toHaveClass('bg-purple-100');
+    // (the component sets 'bg-slate-950/50 rounded-sm' for empty cells)
+    expect(cells[0]).toHaveClass('bg-slate-950/50');
+    expect(cells[0]).toHaveClass('rounded-sm');
   });
 
   test('non-zero numeric cell uses fallback color (bg-indigo-500)', () => {

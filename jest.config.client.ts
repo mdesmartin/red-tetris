@@ -1,13 +1,20 @@
 // jest.config.client.ts
 import type { Config } from 'jest';
+import { use } from 'react';
 
 const config: Config = {
-  preset: 'ts-jest',
+  preset: 'ts-jest/presets/default-esm',
   testEnvironment: 'jsdom', // ✅ simulate browser
   roots: ['<rootDir>/src/client'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   transform: {
-    '^.+\\.(ts|tsx)$': ['ts-jest', { tsconfig: 'tsconfig.app.json' }]
+    '^.+\\.(ts|tsx)$': [
+      'ts-jest', 
+      { 
+        useESM: true,
+        tsconfig: 'tsconfig.app.json' 
+      }
+    ]
   },
   collectCoverageFrom: ['src/client/**/*.{ts,tsx}'],
 };
