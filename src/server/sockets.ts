@@ -7,7 +7,8 @@ type Player = {
   id: string, 
   username: string,
   currentRoom: string,
-  tetrominoIndex: number
+  tetrominoIndex: number,
+  score: number
 }
 
 type JoinRoomInput = {
@@ -72,14 +73,14 @@ export function setSocks(io: Server) {
           }
           rooms[roomId] = room;
           tetrominos[roomId] = getRandomPieceArray();
-          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
+          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0, score: 0}
       }
       else {
         if(!room.playersId.includes(socket.id)) {
           room.playersId.push(socket.id)
           room.playing.push(socket.id)
           room.playersUsernames.push({username, socketId: socket.id})
-          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0}
+          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0, score: 0}
         }
       }
       for (let player of rooms[room.id].playersId) {
@@ -182,6 +183,10 @@ export function setSocks(io: Server) {
     // A SCORE UPDATE IS SENT TO ALL PLAYERS IN THE ROOM
     socket.on('scoreUpdate', (scoreUpdate: ScoreUpdate) => {
       if (rooms[scoreUpdate.roomId]) {
+        // Update the player's score on the server
+        if (players[socket.id]) {
+          players[socket.id].score = scoreUpdate.score;
+        }
         for(let player of rooms[scoreUpdate.roomId].playersId) {
             io.to(player).emit('scoreUpdate', { 
               ...scoreUpdate, 
@@ -195,12 +200,22 @@ export function setSocks(io: Server) {
 
     // WHEN A PLAYER LOSES
     // IF THERE IS ONLY ONE PLAYER LEFT PLAYING,
-    // A 'GAMEOVER' EVENT IS SENT TO EVERY PLAYER
+    // A 'GAMEOVER' EVENT IS SENT TO EVERY PLAYER WITH ALL FINAL SCORES
     socket.on('playerLoss', (roomId: string) => {
       rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id)
       if (rooms[roomId].playing.length === 1) {
+        // Collect all final scores
+        const finalScores = rooms[roomId].playersId.map(playerId => ({
+          playerId: playerId,
+          playerUsername: players[playerId]?.username || 'Unknown',
+          score: players[playerId]?.score || 0
+        }));
+        
         for(let player of rooms[roomId].playersId) {
-            io.to(player).emit('gameOver', rooms[roomId].playing[0])
+            io.to(player).emit('gameOver', {
+              winnerId: rooms[roomId].playing[0],
+              finalScores: finalScores
+            })
         }
         delete rooms[roomId];
       }
@@ -213,8 +228,18 @@ export function setSocks(io: Server) {
           rooms[roomId].playersId = rooms[roomId].playersId.filter(e => e !== socket.id);
           rooms[roomId].playing = rooms[roomId].playing.filter(e => e !== socket.id);
           if (rooms[roomId].inGame && rooms[roomId].playing.length === 1) {
+              // Collect all final scores
+              const finalScores = rooms[roomId].playersId.map(playerId => ({
+                playerId: playerId,
+                playerUsername: players[playerId]?.username || 'Unknown',
+                score: players[playerId]?.score || 0
+              }));
+              
               for(let player of rooms[roomId].playersId) {
-                  io.to(player).emit('gameOver', rooms[roomId].playing[0])
+                  io.to(player).emit('gameOver', {
+                    winnerId: rooms[roomId].playing[0],
+                    finalScores: finalScores
+                  })
               }
               delete players[socket.id];
               for (let player of rooms[roomId].playersId) {

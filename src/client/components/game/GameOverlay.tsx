@@ -13,14 +13,16 @@ export function GameOverlay({ status, isWinner }: Props) {
 
   if (isWinner) {
     return (
-      <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-5xl font-bold text-yellow-400 mb-4">🏆</div>
-          <div className="text-4xl font-bold text-yellow-400">You Win!</div>
-          <div className="text-lg text-slate-300 mt-2">Congratulations!</div>
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center">
+        <div className="text-center glass-bright rounded-2xl p-12 shadow-2xl shadow-yellow-500/50">
+          <div className="text-7xl mb-4 animate-bounce">🏆</div>
+          <div className="text-5xl font-bold bg-gradient-to-r from-yellow-300 to-orange-400 bg-clip-text text-transparent mb-2">
+            You Win!
+          </div>
+          <div className="text-lg text-purple-200 mt-2">Congratulations, cosmic champion! ✨</div>
           <Link 
             to="/" 
-            className="mt-6 inline-block px-6 py-3 bg-yellow-600 hover:bg-yellow-500 rounded-lg font-semibold transition-colors"
+            className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
           >
             Back to Home
           </Link>
@@ -30,14 +32,16 @@ export function GameOverlay({ status, isWinner }: Props) {
   }
 
   return (
-    <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-      <div className="text-center">
-        <div className="text-5xl font-bold text-yellow-400 mb-4">💀</div>
-        <div className="text-4xl font-bold text-red-500">Game Over</div>
-        <div className="text-lg text-slate-300 mt-2">You lost!</div>
+    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center">
+      <div className="text-center glass-bright rounded-2xl p-12 shadow-2xl shadow-red-500/50">
+        <div className="text-7xl mb-4">💀</div>
+        <div className="text-5xl font-bold bg-gradient-to-r from-red-400 to-pink-500 bg-clip-text text-transparent mb-2">
+          Game Over
+        </div>
+        <div className="text-lg text-purple-200 mt-2">Better luck next time, space explorer! 🌟</div>
         <Link 
           to="/" 
-          className="mt-6 inline-block px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg font-semibold transition-colors"
+          className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl font-bold shadow-lg shadow-cyan-500/50 transition-all duration-300 hover:scale-105"
         >
           Back to Home
         </Link>

@@ -20,6 +20,7 @@ type UseGameSocketReturn = {
   isWinner: boolean;
   winnerId: string | null;
   showScoreboard: boolean;
+  finalScores: Array<{ playerId: string; playerUsername: string; score: number }> | null;
 };
 
 export function useGameSocket({
@@ -38,6 +39,7 @@ export function useGameSocket({
   const [isWinner, setIsWinner] = useState(false);
   const [winnerId, setWinnerId] = useState<string | null>(null);
   const [showScoreboard, setShowScoreboard] = useState(false);
+  const [finalScores, setFinalScores] = useState<Array<{ playerId: string; playerUsername: string; score: number }> | null>(null);
   const [opponentBoards, setOpponentBoards] = useState<
     Map<string, { playerId: string; playerUsername: string; board: Board }>
   >(new Map());
@@ -87,10 +89,23 @@ export function useGameSocket({
 
   // Game over event
   useEffect(() => {
-    const handleGameOver = (receivedWinnerId: string) => {
-      setWinnerId(receivedWinnerId);
-      if (receivedWinnerId === socket.id) {
-        setIsWinner(true);
+    const handleGameOver = (data: any) => {
+      // Handle both old format (string) and new format (object with winnerId and finalScores)
+      if (typeof data === 'string') {
+        // Old format - just winnerId
+        setWinnerId(data);
+        if (data === socket.id) {
+          setIsWinner(true);
+        }
+      } else {
+        // New format - object with winnerId and finalScores
+        setWinnerId(data.winnerId);
+        if (data.winnerId === socket.id) {
+          setIsWinner(true);
+        }
+        if (data.finalScores) {
+          setFinalScores(data.finalScores);
+        }
       }
       setShowScoreboard(true);
     };
@@ -198,5 +213,6 @@ export function useGameSocket({
     isWinner,
     winnerId,
     showScoreboard,
+    finalScores,
   };
 }

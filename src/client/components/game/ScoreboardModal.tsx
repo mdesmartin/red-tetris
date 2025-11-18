@@ -18,57 +18,60 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl border-2 border-yellow-400">
-        <div className="text-center mb-6">
-          <div className="text-5xl font-bold text-yellow-400 mb-2">
-            {isWinner ? '🏆 Victory!' : '💀 Game Over'}
+    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="glass-bright rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl shadow-purple-500/50 border-2 border-purple-500/50">
+        <div className="text-center mb-8">
+          <div className="text-6xl mb-3 animate-bounce">
+            {isWinner ? '🏆' : '💀'}
           </div>
-          <h2 className="text-3xl font-bold text-gray-800 dark:text-white">Final Scores</h2>
+          <div className="text-4xl font-bold bg-gradient-to-r from-yellow-300 to-orange-400 bg-clip-text text-transparent mb-2">
+            {isWinner ? 'Victory!' : 'Game Over'}
+          </div>
+          <h2 className="text-2xl font-bold text-purple-200">Final Scores</h2>
         </div>
         
         <div className="space-y-3">
           {players.map((playerData, index) => {
             const isCurrentPlayer = playerData.playerId === currentPlayerId;
             const isTheWinner = playerData.playerId === winnerId;
-            const medals = ['🥇', '🥈', '🥉'];
-            const scoreMedal = medals[index] || '';
+            const medals = ['🥇', '🥈', '🥉', '💩'];
+            const scoreMedal = medals[index] || '💩';
             
             return (
               <div
                 key={playerData.playerId}
-                className={`flex items-center justify-between p-4 rounded-lg ${
+                className={`flex items-center justify-between p-4 rounded-xl transition-all duration-300 ${
                   isCurrentPlayer
-                    ? 'bg-yellow-400/20 border-2 border-yellow-400'
-                    : 'bg-slate-200 dark:bg-slate-700'
+                    ? 'bg-gradient-to-r from-purple-600/40 to-pink-600/40 border-2 border-purple-400 shadow-lg shadow-purple-500/50'
+                    : 'glass'
                 }`}
               >
                 <div className="flex items-center gap-4">
-                  <div className="text-3xl w-12 text-center">{scoreMedal}</div>
+                  <div className="text-4xl w-12 text-center">{scoreMedal}</div>
                   <div>
-                    <div className="font-bold text-lg text-gray-800 dark:text-white flex items-center gap-2">
+                    <div className="font-bold text-lg text-white flex items-center gap-2">
                       {playerData.playerUsername}
                       {isCurrentPlayer && (
-                        <span className="text-xs bg-yellow-400 text-slate-900 px-2 py-1 rounded">
+                        <span className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2 py-1 rounded-full font-bold">
                           YOU
                         </span>
                       )}
                       {isTheWinner && (
-                        <span className="text-xs bg-green-500 text-white px-2 py-1 rounded font-bold">
+                        <span className="text-xs bg-gradient-to-r from-yellow-400 to-orange-400 text-slate-900 px-2 py-1 rounded-full font-bold">
                           🏆 WINNER
                         </span>
                       )}
                     </div>
-                    <div className="text-sm text-slate-400">
-                      Score Rank #{index + 1}
+                    <div className="text-sm text-purple-300">
+                      Rank #{index + 1}
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-yellow-400">
+                  <div className="text-3xl font-bold bg-gradient-to-r from-yellow-300 to-orange-400 bg-clip-text text-transparent">
                     {playerData.score.toLocaleString()}
                   </div>
-                  <div className="text-xs text-slate-400">points</div>
+                  <div className="text-xs text-purple-300">points</div>
                 </div>
               </div>
             );
@@ -78,7 +81,7 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
         <div className="mt-8 flex justify-center">
           <Link
             to="/"
-            className="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-bold rounded-lg text-lg transition-colors"
+            className="px-10 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold rounded-xl text-lg shadow-lg shadow-purple-500/50 transition-all duration-300 hover:scale-105"
           >
             Back to Home
           </Link>

@@ -230,13 +230,14 @@ export const WALL_KICKS: Record<Exclude<TetrominoKind, 'O'>, Record<string, [num
 	Z: STANDARD_WALL_KICKS,
 };
 
+// Disco-themed colors with vibrant neon palette (softer brightness)
 export const TETROMINO_COLORS: Record<TetrominoKind | 'G', string> = {
-  I: 'bg-cyan-400',
-  O: 'bg-yellow-400',
-  T: 'bg-purple-500',
-  S: 'bg-green-500',
-  Z: 'bg-red-500',
-  J: 'bg-blue-500',
-  L: 'bg-orange-500',
-  G: 'bg-gray-600',
+  I: 'bg-cyan-500 shadow-[0_0_15px_rgba(34,211,238,0.6)] disco-glow', // Electric cyan
+  O: 'bg-yellow-400 shadow-[0_0_15px_rgba(253,224,71,0.6)] disco-glow', // Golden yellow
+  T: 'bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.6)] disco-glow', // Purple magic
+  S: 'bg-lime-500 shadow-[0_0_15px_rgba(163,230,53,0.6)] disco-glow', // Lime green
+  Z: 'bg-pink-600 shadow-[0_0_15px_rgba(236,72,153,0.6)] disco-glow', // Hot pink
+  J: 'bg-blue-500 shadow-[0_0_15px_rgba(96,165,250,0.6)] disco-glow', // Sky blue
+  L: 'bg-orange-500 shadow-[0_0_15px_rgba(251,146,60,0.6)] disco-glow', // Orange burst
+  G: 'bg-gray-700 shadow-[0_0_8px_rgba(55,65,81,0.4)]', // Ghost piece (muted)
 };

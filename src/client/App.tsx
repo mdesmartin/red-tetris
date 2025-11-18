@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import HomePage from './pages/HomePage.tsx';
 import GamePage from './pages/GamePage.tsx';
 import LobbyPage from './pages/LobbyPage.tsx';
+import { SpaceBackground } from './components/SpaceBackground.tsx';
 import '@google/model-viewer';
-
 
 function RedirectOnReload({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -39,7 +39,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <RedirectOnReload>
-        <div className="min-h-screen bg-pink-100 text-gray-600 dark:bg-slate-900 dark:text-slate-100">
+        <SpaceBackground />
+        <div className="min-h-screen text-slate-100">
           <AppRoutes />
         </div>
       </RedirectOnReload>

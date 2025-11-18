@@ -27,7 +27,7 @@ export default function GamePage() {
 
   useKeyboard(dispatch);
 
-  const { opponentBoards, playerScores, isWinner, winnerId, showScoreboard } =
+  const { opponentBoards, playerScores, isWinner, winnerId, showScoreboard, finalScores } =
     useGameSocket({
       room,
       player,
@@ -62,6 +62,12 @@ export default function GamePage() {
   );
 
   const scoreboardData = useMemo(() => {
+    // If we have final scores from the server (game ended), use those
+    if (finalScores && finalScores.length > 0) {
+      return finalScores.sort((a, b) => b.score - a.score);
+    }
+
+    // Otherwise, build scores from current state (for solo games or during gameplay)
     const scores: {
       playerId: string;
       playerUsername: string;
@@ -96,16 +102,18 @@ export default function GamePage() {
     });
 
     return scores.sort((a, b) => b.score - a.score);
-  }, [playerScores, state.score, player]);
+  }, [playerScores, state.score, player, finalScores]);
 
   return (
     <div className="h-screen flex flex-col">
-      <header className="flex items-center justify-between max-w-6xl w-full mx-auto px-4 py-3">
-        <h1 className="text-xl font-semibold">Red Tetris</h1>
+      <header className="flex items-center justify-between max-w-6xl w-full mx-auto px-4 py-4">
+        <h1 className="text-2xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+          CosmicDiscoTetris ✨
+        </h1>
         {!soloGame && (
-          <div className="text-sm text-gray-400 dark:text-slate-300">
-            Room: <strong>{room}</strong> · Player: <strong>{player}</strong>
-            {state.status === "gameover" ? " · Game Over" : ""}
+          <div className="text-sm text-purple-200 glass px-4 py-2 rounded-lg">
+            Room: <strong className="text-pink-300">{room}</strong> · Player: <strong className="text-cyan-300">{player}</strong>
+            {state.status === "gameover" ? <span className="text-red-400"> · Game Over</span> : ""}
           </div>
         )}
       </header>
@@ -118,17 +126,17 @@ export default function GamePage() {
         <section
           className={`${
             soloGame ? "" : "lg:col-span-2"
-          } bg-white dark:bg-slate-800 rounded-lg p-4 flex flex-col overflow-hidden relative`}
+          } glass-bright rounded-2xl p-6 flex flex-col overflow-hidden relative shadow-2xl shadow-purple-500/20`}
         >
-          <GameBoard cells={cells} score={state.score} soloGame={soloGame} />
+          <GameBoard cells={cells} score={state.score} soloGame={soloGame} playerName={player} />
           <GameOverlay status={state.status} isWinner={isWinner} />
         </section>
         {!soloGame && <OpponentsList opponents={opponentBoards} />}
       </main>
 
-      <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-slate-400 flex items-center justify-between">
-        <Link to={soloGame ? "/" : "/lobby"} className="hover:underline">
-          {soloGame ? "Back to Home" : "Back to Lobby"}
+      <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-purple-300 flex items-center justify-between">
+        <Link to={soloGame ? "/" : "/lobby"} className="hover:text-purple-100 hover:underline transition-colors">
+          {soloGame ? "← Back to Home" : "← Back to Lobby"}
         </Link>
       </footer>
 
