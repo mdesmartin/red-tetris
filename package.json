@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently \"vite\" \"npm run dev:server\"",
     "dev:server": "nodemon --watch src/server src/server/index.ts",
-    "start": "node dist/server/index.js",
+    "start": "concurrently \"vite\" \"npm run dev:server\"",
     "build": "tsc -b && vite build",
     "test": "npm run test:client && npm run test:server",
     "test:client": "jest --config jest.config.client.ts",
