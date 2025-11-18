@@ -10,11 +10,12 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: 'http://localhost:5173',
+    origin: '*', // Allow connections from any origin on the network
     methods: ['GET', 'POST'],
   },
 });
 const PORT = 3001;
+const HOST = '0.0.0.0'; // Bind to all network interfaces
 
 const distPath = path.join(process.cwd(), 'dist');
 app.use(express.static(distPath));
@@ -22,6 +23,8 @@ app.use(express.static(distPath));
 // WebSocket setup
 setSocks(io);
 
-httpServer.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
+httpServer.listen(PORT, HOST, () => {
+  console.log(`🚀 Server is running on http://0.0.0.0:${PORT}`);
+  console.log(`📡 Network access available - use your local IP address`);
+  console.log(`   Example: http://192.168.1.X:${PORT}`);
 });

@@ -15,7 +15,8 @@
     "coverage:client": "jest --config jest.config.client.ts --coverage",
     "coverage:server": "jest --config jest.config.server.ts --coverage",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ip": "node get-ip.js"
   },
   "dependencies": {
     "@google/model-viewer": "^4.1.0",
