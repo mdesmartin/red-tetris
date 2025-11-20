@@ -17,7 +17,7 @@ export function GameOverlay({ status, isWinner, room, player }: Props) {
     return null;
   }
 
-  const leaveRoom = () => {
+  const backHome = () => {
     console.log("Leaving room:", room, "Player:", player);
     socket.emit('leaveRoom', { roomId: room, username: player });
     navigate("/");
@@ -33,7 +33,7 @@ export function GameOverlay({ status, isWinner, room, player }: Props) {
           </div>
           <div className="text-lg text-purple-200 mt-2">Congratulations, cosmic champion! ✨</div>
           <button 
-            onClick={() => leaveRoom()}
+            onClick={() => backHome()}
             className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
           >
             Back to Home
@@ -52,7 +52,7 @@ export function GameOverlay({ status, isWinner, room, player }: Props) {
         </div>
         <div className="text-lg text-purple-200 mt-2">Better luck next time, space explorer! 🌟</div>
         <button 
-          onClick={() => leaveRoom()}
+          onClick={() => backHome()}
           className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
         >
           Back to Home

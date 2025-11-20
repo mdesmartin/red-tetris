@@ -137,6 +137,7 @@ export default function GamePage() {
       <ScoreboardModal
         show={showScoreboard && !soloGame}
         isWinner={isWinner}
+        room={room}
         winnerId={winnerId}
         currentPlayerId={socket.id || ""}
         players={scoreboardData}

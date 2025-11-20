@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { socket } from "../../socket.ts";
 
 type Player = {
   playerId: string;
@@ -11,12 +12,19 @@ type Props = {
   isWinner: boolean;
   winnerId: string | null;
   currentPlayerId: string;
+  room: string;
   players: Player[];
 };
 
-export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, players }: Props) {
+export function ScoreboardModal({ show, isWinner, winnerId, room, currentPlayerId, players }: Props) {
   if (!show) return null;
+  let navigate = useNavigate();
 
+  const backHome = () => {
+    socket.emit('leaveRoom', { roomId: room, username: currentPlayerId });
+    navigate("/");
+  }
+  
   return (
     <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50">
       <div className="glass-bright rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl shadow-purple-500/50 border-2 border-purple-500/50">
@@ -79,12 +87,12 @@ export function ScoreboardModal({ show, isWinner, winnerId, currentPlayerId, pla
         </div>
 
         <div className="mt-8 flex justify-center">
-          <Link
-            to="/"
-            className="px-10 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold rounded-xl text-lg shadow-lg shadow-purple-500/50 transition-all duration-300 hover:scale-105"
+          <button 
+            onClick={() => backHome()}
+            className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
           >
             Back to Home
-          </Link>
+          </button>
         </div>
       </div>
     </div>
