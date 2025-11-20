@@ -21,6 +21,11 @@ type KickFromRoomInput = {
   roomId: string
 }
 
+type GameStartInput = {
+  roomId: string,
+  soloGame: boolean
+}
+
 // WebSocket setup
 export function setSocks(io: Server) {
 
@@ -89,13 +94,16 @@ export function setSocks(io: Server) {
     });
 
     socket.on('leaveRoom', ({ roomId, username }: JoinRoomInput) => {
+      console.log("Player leaving room:", roomId, "Player:", username);
       let room = rooms[roomId];
       if (room) {
+        console.log("WE HERE");
         room.playersId = room.playersId.filter(e => e !== socket.id)
         room.playersUsernames = room.playersUsernames.filter(e => e.username !== username)
         room.playing = room.playing.filter(e => e !== socket.id)
         if (rooms[roomId].host === socket.id) {
           if (rooms[roomId].playersId.length === 0) {
+            console.log("We HERE");
             delete rooms[roomId]
             delete players[socket.id]
             return;
@@ -137,12 +145,13 @@ export function setSocks(io: Server) {
 
     // WHEN THE ROOM HOST CLICKS ON THE START GAME BUTTON
     // A "GAMESTART" EVENT IS SENT TO ALL PLAYERS WITH THE TETRIMINO LIST
-    socket.on('gameStart', (roomId: string) => {
+    socket.on('gameStart', ({ roomId, soloGame }: GameStartInput) => {
       rooms[roomId].inGame = true;
       for(let player of rooms[roomId].playersId) {
           io.to(player).emit('gameStart', { 
             firstTetromino: tetrominos[roomId][0],
-            hardcoreMode: rooms[roomId].hardcoreMode
+            hardcoreMode: rooms[roomId].hardcoreMode,
+            soloGame: soloGame
           })
           players[player].tetrominoIndex = 1;
       }

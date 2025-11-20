@@ -7,7 +7,6 @@ export default function HomePage() {
   const [room, setRoom] = useState('Studio54');
   const [player, setPlayer] = useState('Tony Manero');
   const [error, setError] = useState('');
-  const [roomSetupExpanded, setRoomSetupExpanded] = useState(false);
 
   const checkRoom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,37 +25,6 @@ export default function HomePage() {
     setError(message);
   })
 
-  const goToSoloGame = () => {
-    const soloRoom = `SOLO_${Date.now()}`;
-    const soloPlayer = 'Player';
-
-    socket.off('canJoin');
-
-    socket.once('canJoin', () => {
-      socket.emit('roomJoin', { roomId: soloRoom, username: soloPlayer });
-
-      socket.once('gameStart', (obj) => {
-        navigate("/game", {
-          state: { 
-            room: soloRoom, 
-            player: soloPlayer, 
-            firstTetromino: obj.firstTetromino,
-            hardcoreMode: obj.hardcoreMode,
-            soloGame: true 
-          }
-        });
-
-		  socket.on('canJoin', () => {
-          navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`);
-        });
-      });
-
-      socket.emit('gameStart', soloRoom);
-    });
-
-    socket.emit('checkRoom', { roomId: soloRoom, username: soloPlayer });
-  }
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-8">
       <model-viewer
@@ -70,29 +38,6 @@ export default function HomePage() {
         CosmicDiscoTetris ✨
       </h1>
       <div className="w-full max-w-md glass-bright rounded-2xl shadow-2xl shadow-purple-500/20 p-8 z-10">
-        {!roomSetupExpanded ? (
-          <div>
-            <p className="text-lg text-purple-200 mb-6 text-center font-semibold">
-              Ready to groooooove? 🕺
-            </p>
-            <div className="flex gap-4 mt-4">
-              <button
-                onClick={() => goToSoloGame()}
-                className='flex-1 aspect-square rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-4 py-4 font-semibold shadow-lg shadow-purple-500/50 transition-all duration-300 hover:scale-105 flex flex-col items-center justify-center'
-              >
-                <span className="text-4xl mb-2">🔭</span>
-                <span>Single Player</span>
-              </button>
-              <button
-                onClick={() => setRoomSetupExpanded(true)}
-                className='flex-1 aspect-square rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-4 py-4 font-semibold shadow-lg shadow-cyan-500/50 transition-all duration-300 hover:scale-105 flex flex-col items-center justify-center'
-              >
-                <span className="text-4xl mb-2">🚀</span>
-                <span>Multi Player</span>
-              </button>
-            </div>
-          </div>
-        ) : (
           <form onSubmit={checkRoom} className="mt-2 space-y-4">
             <div className='flex flex-col gap-4'>
               <div>
@@ -127,15 +72,7 @@ export default function HomePage() {
                 Join / Create Game
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setRoomSetupExpanded(false)}
-              className='text-sm text-purple-300 hover:text-purple-100 hover:underline transition-colors'
-            >
-              ← Go back to home
-            </button>
           </form>
-        )}
       </div>
     </div>
   );

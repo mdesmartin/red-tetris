@@ -1,14 +1,26 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { GameStatus } from '../../game/reducer';
+import { socket } from "../../socket.ts";
+
 
 type Props = {
   status: GameStatus;
   isWinner: boolean;
+  room: string;
+  player: string;
 };
 
-export function GameOverlay({ status, isWinner }: Props) {
+export function GameOverlay({ status, isWinner, room, player }: Props) {
+  const navigate = useNavigate();
+
   if (status !== 'gameover' && !isWinner) {
     return null;
+  }
+
+  const leaveRoom = () => {
+    console.log("Leaving room:", room, "Player:", player);
+    socket.emit('leaveRoom', { roomId: room, username: player });
+    navigate("/");
   }
 
   if (isWinner) {
@@ -20,12 +32,12 @@ export function GameOverlay({ status, isWinner }: Props) {
             You Win!
           </div>
           <div className="text-lg text-purple-200 mt-2">Congratulations, cosmic champion! ✨</div>
-          <Link 
-            to="/" 
+          <button 
+            onClick={() => leaveRoom()}
             className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
           >
             Back to Home
-          </Link>
+          </button>
         </div>
       </div>
     );
@@ -39,12 +51,12 @@ export function GameOverlay({ status, isWinner }: Props) {
           Game Over
         </div>
         <div className="text-lg text-purple-200 mt-2">Better luck next time, space explorer! 🌟</div>
-        <Link 
-          to="/" 
-          className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl font-bold shadow-lg shadow-cyan-500/50 transition-all duration-300 hover:scale-105"
+        <button 
+          onClick={() => leaveRoom()}
+          className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
         >
           Back to Home
-        </Link>
+        </button>
       </div>
     </div>
   );

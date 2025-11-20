@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useMemo, useReducer, useState, useEffect } from "react";
 import { createInitialState, gameReducer } from "../game/reducer.ts";
 import { boardToCells } from "../game/boardToCells.ts";
@@ -129,16 +129,10 @@ export default function GamePage() {
           } glass-bright rounded-2xl p-6 flex flex-col overflow-hidden relative shadow-2xl shadow-purple-500/20`}
         >
           <GameBoard cells={cells} score={state.score} soloGame={soloGame} playerName={player} />
-          <GameOverlay status={state.status} isWinner={isWinner} />
+          <GameOverlay status={state.status} isWinner={isWinner} room={room} player={player} />
         </section>
         {!soloGame && <OpponentsList opponents={opponentBoards} />}
       </main>
-
-      <footer className="max-w-6xl w-full mx-auto px-4 py-3 text-sm text-purple-300 flex items-center justify-between">
-        <Link to={soloGame ? "/" : "/lobby"} className="hover:text-purple-100 hover:underline transition-colors">
-          {soloGame ? "← Back to Home" : "← Back to Lobby"}
-        </Link>
-      </footer>
 
       <ScoreboardModal
         show={showScoreboard && !soloGame}

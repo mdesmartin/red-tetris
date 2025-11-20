@@ -19,7 +19,6 @@ export default function LobbyPage() {
     const navigate = useNavigate();
     const { roomId, username } = useParams<RouteParams>();
     const [isAdmin, setIsAdmin] = useState(false);
-    const [error, setError] = useState("");
     const [playersUsernames, setPlayersUsernames] = useState<Player[]>([]);
     const [hardcoreMode, setHardcoreMode] = useState(false);
 
@@ -53,13 +52,14 @@ export default function LobbyPage() {
             setHardcoreMode(room.hardcoreMode);
         });
 
-        socket.on("gameStart", (data: { firstTetromino: TetrominoKind, hardcoreMode: boolean }) => {
+        socket.on("gameStart", (data: { firstTetromino: TetrominoKind, hardcoreMode: boolean, soloGame: boolean }) => {
             navigate("/game", {
                 state: {
                     room: roomId,
                     player: username,
                     firstTetromino: data.firstTetromino,
                     hardcoreMode: data.hardcoreMode,
+                    soloGame: data.soloGame
                 },
             });
         });
@@ -71,16 +71,17 @@ export default function LobbyPage() {
     }, []);
 
     const leaveRoom = () => {
+        console.log("Leaving room:", roomId, "Player:", username);
         socket.emit("leaveRoom", { roomId, username });
         navigate("/");
     };
 
+    const soloGame = () => {
+        return (playersUsernames.length === 1);
+    }
+
     const startGame = () => {
-        if (playersUsernames.length < 2) {
-            setError("Cannot start a multiplayer game with 1 player");
-            return;
-        }
-        socket.emit("gameStart", roomId);
+        socket.emit("gameStart", {roomId, soloGame: soloGame()} );
     };
 
     const kick = (kickedPlayer: string) => {
@@ -133,7 +134,6 @@ export default function LobbyPage() {
                             );
                     })}
                 </div>
-                <p className="text-sm text-pink-400 mt-3 font-medium">{error}</p>
                 <div className="w-full">
                     {isAdmin && (
                         <>
