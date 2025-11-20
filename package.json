@@ -13,10 +13,7 @@
     "test:server": "jest --config jest.config.server.ts",
     "coverage": "npm run coverage:client && npm run coverage:server",
     "coverage:client": "jest --config jest.config.client.ts --coverage",
-    "coverage:server": "jest --config jest.config.server.ts --coverage",
-    "lint": "eslint .",
-    "preview": "vite preview",
-    "ip": "node get-ip.js"
+    "coverage:server": "jest --config jest.config.server.ts --coverage"
   },
   "dependencies": {
     "@google/model-viewer": "^4.1.0",
