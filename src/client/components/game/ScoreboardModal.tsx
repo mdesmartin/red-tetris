@@ -21,8 +21,13 @@ export function ScoreboardModal({ show, isWinner, winnerId, room, currentPlayerI
   let navigate = useNavigate();
 
   const backHome = () => {
-    socket.emit('leaveRoom', { roomId: room, username: currentPlayerId });
+    let username = players.find(p => p.playerId === currentPlayerId)?.playerUsername || 'Player';
+    socket.emit('leaveRoom', { roomId: room, username: username });
     navigate("/");
+  }
+  const backLobby = () => {
+    let username = players.find(p => p.playerId === currentPlayerId)?.playerUsername || 'Player';
+    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(username)}`, {state: { roomChecked: true }});
   }
   
   return (
@@ -87,6 +92,12 @@ export function ScoreboardModal({ show, isWinner, winnerId, room, currentPlayerI
         </div>
 
         <div className="mt-8 flex justify-center">
+          <button 
+            onClick={() => backLobby()}
+            className="mt-8 me-4 inline-block px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 rounded-xl font-bold text-slate-900 shadow-lg shadow-purple-500/50 transition-all duration-300 hover:scale-105"
+          >
+            Back to Lobby
+          </button>
           <button 
             onClick={() => backHome()}
             className="mt-8 inline-block px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 rounded-xl font-bold text-slate-900 shadow-lg shadow-yellow-500/50 transition-all duration-300 hover:scale-105"
