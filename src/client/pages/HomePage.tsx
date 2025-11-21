@@ -1,12 +1,96 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { socket } from '../socket';
 
+const PLAYER_NAMES = [
+  'Tony Manero',
+  'Donna Summer',
+  'John Travolta',
+  'Bee Gees',
+  'Diana Ross',
+  'Gloria Gaynor',
+  'Chic',
+  'Village People',
+  'Earth Wind Fire',
+  'KC Sunshine',
+  'Sister Sledge',
+  'Chaka Khan',
+  'Barry White',
+  'Sylvester',
+  'Grace Jones',
+  'Nile Rodgers',
+  'Thelma Houston',
+  'Patrick Hernandez',
+  'Anita Ward',
+  'Lipps Inc',
+];
+
+const ROOM_NAMES = [
+  'Studio54',
+  'Paradise Garage',
+  'CBGB',
+  'The Loft',
+  'The Warehouse',
+  'Ministry Sound',
+  'Berghain',
+  'Fabric',
+  'Space Ibiza',
+  'Pacha',
+  'Electric Circus',
+  'The Hacienda',
+  'Danceteria',
+  'Area',
+  'The Roxy',
+  'Xenon',
+  'Funhouse',
+  'The Saint',
+  'Flamingo',
+  'The Gallery',
+];
+
+const getRandomItem = (arr: string[]): string => {
+  return arr[Math.floor(Math.random() * arr.length)];
+};
+
 export default function HomePage() {
   const navigate = useNavigate();
-  const [room, setRoom] = useState('Studio54');
-  const [player, setPlayer] = useState('Tony Manero');
+  
+  const [player, setPlayer] = useState(() => getRandomItem(PLAYER_NAMES));
+  const [room, setRoom] = useState(() => getRandomItem(ROOM_NAMES));
   const [error, setError] = useState('');
+  const triedNames = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    triedNames.current.add(player);
+  }, []);
+
+  useEffect(() => {
+    const handleCanJoin = () => {
+      navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`, {state: { roomChecked: true }});
+    };
+
+    const handleCannotJoin = (message: string) => {
+      setError(message);
+      
+      if (message.includes('username')) {
+        const availableNames = PLAYER_NAMES.filter(name => !triedNames.current.has(name));
+        
+        if (availableNames.length > 0) {
+          const newName = getRandomItem(availableNames);
+          setPlayer(newName);
+          triedNames.current.add(newName);
+        }
+      }
+    };
+
+    socket.on('canJoin', handleCanJoin);
+    socket.on('cannotJoin', handleCannotJoin);
+
+    return () => {
+      socket.off('canJoin', handleCanJoin);
+      socket.off('cannotJoin', handleCannotJoin);
+    };
+  }, [room, player, navigate]);
 
   const checkRoom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,14 +100,6 @@ export default function HomePage() {
     }
     socket.emit('checkRoom', { roomId: room, username: player });
   };
-
-  socket.on('canJoin', () => {
-    navigate(`/${encodeURIComponent(room)}/${encodeURIComponent(player)}`, {state: { roomChecked: true }});
-  })
-
-  socket.on('cannotJoin', (message) => {
-    setError(message);
-  })
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-8">

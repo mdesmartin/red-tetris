@@ -18,7 +18,6 @@ export function GameOverlay({ status, isWinner, room, player }: Props) {
   }
 
   const backHome = () => {
-    console.log("Leaving room:", room, "Player:", player);
     socket.emit('leaveRoom', { roomId: room, username: player });
     navigate("/");
   }

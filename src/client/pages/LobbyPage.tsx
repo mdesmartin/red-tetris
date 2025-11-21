@@ -45,9 +45,7 @@ export default function LobbyPage() {
 
 
         socket.on("roomJoin", (room: Room) => {
-            console.log("Room joined:", room);
             if (room.host === socket.id) setIsAdmin(true);
-            console.log(room.playersUsernames);
             setPlayersUsernames(room.playersUsernames);
             setHardcoreMode(room.hardcoreMode);
         });
@@ -71,7 +69,6 @@ export default function LobbyPage() {
     }, []);
 
     const leaveRoom = () => {
-        console.log("Leaving room:", roomId, "Player:", username);
         socket.emit("leaveRoom", { roomId, username });
         navigate("/");
     };
