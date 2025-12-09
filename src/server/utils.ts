@@ -27,6 +27,5 @@ export function getRandomPieceArray(): TetrominoKind[] {
     array.push(...createBag());
   }
   
-  console.log('[SERVER] Generated piece bags. First 20 pieces:', array.slice(0, 20));
   return array;
 }
