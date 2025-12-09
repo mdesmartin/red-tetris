@@ -37,13 +37,6 @@ export function useGameAcceleration({ enabled, enableAcceleration, onTick }: Use
     return () => clearInterval(accelerationInterval);
   }, [enabled, enableAcceleration]);
 
-  useEffect(() => {
-    if (enableAcceleration) {
-      console.log(
-        `🎮 Tick Speed: ${tickSpeed}ms (${((GRAVITY_MS / tickSpeed) * 100).toFixed(0)}% of original speed)`
-      );
-    }
-  }, [tickSpeed, enableAcceleration]);
 
   useGameTicker({
     enabled,

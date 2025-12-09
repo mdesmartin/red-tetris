@@ -39,7 +39,6 @@ export function setSocks(io: Server) {
 
     /// TESTING
     socket.on('message', (msg: string) => {
-      console.log('📨 Message received:', msg);
       socket.emit('message', `Server received: ${msg}`);
     });
 
