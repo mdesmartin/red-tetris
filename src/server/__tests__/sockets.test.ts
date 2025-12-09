@@ -104,7 +104,7 @@ describe('setSocks WebSocket handlers', () => {
 
     // Host (socketA) starts the game
     // Note: sockets in room should receive gameStart with first tetromino 'I'
-    socketA.trigger('gameStart', 'room1');
+    socketA.trigger('gameStart', { roomId: 'room1', soloGame: false });
     expect(socketA.emitted.some(e => e.event === 'gameStart' && e.payload.firstTetromino === 'I')).toBeTruthy();
     expect(socketB.emitted.some(e => e.event === 'gameStart' && e.payload.firstTetromino === 'I')).toBeTruthy();
 
@@ -222,7 +222,7 @@ describe('setSocks WebSocket handlers', () => {
     socketB.trigger('roomJoin', { roomId: 'r3', username: 'bob' });
 
     // Start game to initialize tetromino indices (sets indices to 1)
-    socketA.trigger('gameStart', 'r3');
+    socketA.trigger('gameStart', { roomId: 'r3', soloGame: false });
 
     // Clear emitted arrays
     socketA.emitted.length = 0;

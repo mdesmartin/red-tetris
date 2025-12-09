@@ -2,38 +2,50 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 
+jest.mock('../../../socket', () => ({
+  socket: {
+    emit: jest.fn(),
+    on: jest.fn(),
+    off: jest.fn(),
+  }
+}));
+
 import { GameOverlay } from '../GameOverlay';
 import { OpponentsList } from '../OpponentsList';
 import { ScoreboardModal } from '../ScoreboardModal';
 
 describe('GameOverlay', () => {
   test('renders nothing when game is playing and not winner', () => {
-    const { container } = render(<GameOverlay status={'playing'} isWinner={false} />);
+    const { container } = render(
+      <MemoryRouter>
+        <GameOverlay status={'playing'} isWinner={false} room="room-1" player="player-1" />
+      </MemoryRouter>
+    );
     expect(container).toBeEmptyDOMElement();
   });
 
   test('renders winner overlay when isWinner is true', () => {
     render(
       <MemoryRouter>
-        <GameOverlay status={'playing'} isWinner={true} />
+        <GameOverlay status={'playing'} isWinner={true} room="room-1" player="player-1" />
       </MemoryRouter>
     );
 
     expect(screen.getByText(/You Win!/i)).toBeInTheDocument();
     expect(screen.getByText(/Congratulations, cosmic champion!/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Back to Home/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to Home/i })).toBeInTheDocument();
   });
 
   test('renders game over when status is gameover', () => {
     render(
       <MemoryRouter>
-        <GameOverlay status={'gameover'} isWinner={false} />
+        <GameOverlay status={'gameover'} isWinner={false} room="room-1" player="player-1" />
       </MemoryRouter>
     );
 
     expect(screen.getByText(/Game Over/i)).toBeInTheDocument();
     expect(screen.getByText(/Better luck next time, space explorer!/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Back to Home/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to Home/i })).toBeInTheDocument();
   });
 });
 
@@ -76,7 +88,7 @@ describe('ScoreboardModal', () => {
   test('does not render when show is false', () => {
     const { container } = render(
       <MemoryRouter>
-        <ScoreboardModal show={false} isWinner={false} winnerId={null} currentPlayerId="me" players={[]} />
+        <ScoreboardModal show={false} isWinner={false} winnerId={null} currentPlayerId="me" players={[]} room="room-1" />
       </MemoryRouter>
     );
 
@@ -91,7 +103,7 @@ describe('ScoreboardModal', () => {
 
     render(
       <MemoryRouter>
-        <ScoreboardModal show={true} isWinner={true} winnerId={'me'} currentPlayerId={'me'} players={players as any} />
+        <ScoreboardModal show={true} isWinner={true} winnerId={'me'} currentPlayerId={'me'} players={players as any} room="room-1" />
       </MemoryRouter>
     );
 
@@ -105,6 +117,6 @@ describe('ScoreboardModal', () => {
     // formatted score
     expect(screen.getByText(/1,234/)).toBeInTheDocument();
     // back to home link is present
-    expect(screen.getByRole('link', { name: /Back to Home/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to Home/i })).toBeInTheDocument();
   });
 });

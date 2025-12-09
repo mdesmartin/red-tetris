@@ -121,7 +121,7 @@ test('renders players and admin controls after roomJoin and kick emits correct p
   expect(mockSocket.emit).toHaveBeenCalledWith('kick', { kickedPlayer: 's2', roomId: mockRoomId });
 });
 
-test('startGame shows validation error when only 1 player and does not emit gameStart', async () => {
+test('startGame emits gameStart with soloGame true when only 1 player', async () => {
   mockLocationState = { roomChecked: true };
 
   render(<LobbyPage />);
@@ -141,15 +141,10 @@ test('startGame shows validation error when only 1 player and does not emit game
   const startBtn = screen.getByRole('button', { name: '🚀 Start Game' });
   expect(startBtn).toBeInTheDocument();
 
-  // click start game -> should show error and not emit 'gameStart'
+  // click start game -> should emit 'gameStart' with soloGame: true
   fireEvent.click(startBtn);
 
-  expect(screen.getByText('Cannot start a multiplayer game with 1 player')).toBeInTheDocument();
-
-  // ensure no gameStart emit
-  const calls = (mockSocket.emit as jest.Mock).mock.calls;
-  const gameStartCall = calls.find((c: any[]) => c[0] === 'gameStart');
-  expect(gameStartCall).toBeUndefined();
+  expect(mockSocket.emit).toHaveBeenCalledWith('gameStart', { roomId: mockRoomId, soloGame: true });
 });
 
 test('gameStart event navigates to /game with expected state (object payload)', async () => {
