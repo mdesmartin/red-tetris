@@ -1,5 +1,5 @@
 import { BOARD_COLS, BOARD_ROWS, SHAPES, WALL_KICKS, TETROMINO_SIZE, NUM_ROTATIONS } from './constants.ts';
-import type { Board, Piece, Rotation } from './types.ts';
+import { Piece, type Board, type Rotation } from './types.ts';
 
 export function collides(board: Board, piece: Piece): boolean {
   const rotatedShapeMatrix = SHAPES[piece.kind][piece.rotation];
@@ -19,7 +19,7 @@ export function collides(board: Board, piece: Piece): boolean {
 export function move(board: Board, piece: Piece, direction: 'left'|'right'|'down'): Piece {
   const deltaX = direction === 'left' ? -1 : direction === 'right' ? 1 : 0;
   const deltaY = direction === 'down' ? 1 : 0;
-  const movedPiece: Piece = { ...piece, x: piece.x + deltaX, y: piece.y + deltaY };
+  const movedPiece = new Piece(piece.kind, piece.rotation, piece.x + deltaX, piece.y + deltaY);
   return collides(board, movedPiece) ? piece : movedPiece;
 }
 
@@ -33,12 +33,12 @@ export function rotate(board: Board, piece: Piece, direction: 'cw'|'ccw' = 'cw')
   const kicks = WALL_KICKS[piece.kind][kickKey] || [[0, 0]];
 
   for (const [kickX, kickY] of kicks) {
-    const candidate: Piece = {
-      ...piece,
-      rotation: newRotation,
-      x: piece.x + kickX,
-      y: piece.y + kickY,
-    };
+    const candidate = new Piece(
+      piece.kind,
+      newRotation,
+      piece.x + kickX,
+      piece.y + kickY
+    );
 
     if (!collides(board, candidate)) {
       return candidate;

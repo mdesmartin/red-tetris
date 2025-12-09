@@ -5,9 +5,16 @@ export type Board = Cell[][];
 
 export type Rotation = 0 | 1 | 2 | 3;
 
-export type Piece = {
+export class Piece {
   kind: TetrominoKind;
   rotation: Rotation;
   x: number;
   y: number;
-};
+
+  constructor(kind: TetrominoKind, rotation: Rotation, x: number, y: number) {
+    this.kind = kind;
+    this.rotation = rotation;
+    this.x = x;
+    this.y = y;
+  }
+}
