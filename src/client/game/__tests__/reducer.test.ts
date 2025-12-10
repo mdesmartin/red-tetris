@@ -18,8 +18,9 @@ import { createInitialState, gameReducer } from '../reducer';
 import { spawnPiece } from '../spawn';
 import { move, merge, clearLines, collides, addPenaltyLines } from '../rules';
 import { EMPTY_BOARD } from '../constants';
+import { Piece } from '../types';
 
-const mockPiece = { x: 0, y: 0, rotation: 0, kind: 'I' } as any;
+const mockPiece = new Piece('I', 0, 0, 0);
 
 describe('gameReducer', () => {
   beforeEach(() => {
@@ -58,7 +59,7 @@ describe('gameReducer', () => {
       score: 0,
     } as any;
 
-    const nextPiece = { ...mockPiece, kind: 'L' };
+    const nextPiece = new Piece('L', mockPiece.rotation, mockPiece.x, mockPiece.y);
     (spawnPiece as jest.Mock).mockReturnValue(nextPiece);
     (collides as jest.Mock).mockReturnValue(false);
 
@@ -82,7 +83,7 @@ describe('gameReducer', () => {
       score: 0,
     } as any;
 
-    const nextPiece = { ...mockPiece, kind: 'L' };
+    const nextPiece = new Piece('L', mockPiece.rotation, mockPiece.x, mockPiece.y);
     (spawnPiece as jest.Mock).mockReturnValue(nextPiece);
     (collides as jest.Mock).mockReturnValue(true);
 
@@ -109,7 +110,7 @@ describe('gameReducer', () => {
     const mergedBoard = baseBoard.map((r) => [...r]);
     (merge as jest.Mock).mockReturnValue(mergedBoard);
     (clearLines as jest.Mock).mockReturnValue({ newBoard: mergedBoard, cleared: 2 });
-    const spawned = { ...mockPiece, kind: 'L' };
+    const spawned = new Piece('L', mockPiece.rotation, mockPiece.x, mockPiece.y);
     (spawnPiece as jest.Mock).mockReturnValue(spawned);
     (collides as jest.Mock).mockReturnValue(false);
 
@@ -152,7 +153,7 @@ describe('gameReducer', () => {
     const baseBoard = EMPTY_BOARD.map((r) => [...r]);
     const state = {
       board: baseBoard,
-      active: { ...mockPiece, y: 2 },
+      active: new Piece(mockPiece.kind, mockPiece.rotation, mockPiece.x, 2),
       queue: ['T'],
       queueIndex: 0,
       status: 'playing',

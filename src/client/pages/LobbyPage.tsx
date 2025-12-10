@@ -1,5 +1,5 @@
 import { useLocation, useParams } from "react-router-dom";
-import { Room } from "../../shared/DTO";
+import { Room, Player } from "../../shared/DTO";
 import { socket } from "../socket";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -8,11 +8,6 @@ import { TetrominoKind } from "../game/types";
 type RouteParams = {
     roomId: string;
     username: string;
-};
-
-type Player = {
-    username: string;
-    socketId: string;
 };
 
 export default function LobbyPage() {

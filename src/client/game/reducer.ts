@@ -1,7 +1,7 @@
 import { EMPTY_BOARD } from './constants.ts';
 import { clearLines, collides, merge, move, rotate, addPenaltyLines } from './rules.ts';
 import { spawnPiece } from './spawn.ts';
-import type { Board, Piece, TetrominoKind } from './types.ts';
+import { Piece, type Board, type TetrominoKind } from './types.ts';
 
 export type GameStatus = 'playing' | 'gameover';
 
@@ -125,10 +125,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.status !== 'playing') return state;
       
       const boardWithPenalty = addPenaltyLines(state.board, action.amount);
-      const adjustedPiece: Piece = {
-        ...state.active,
-        y: Math.max(0, state.active.y - action.amount)
-      };
+      const adjustedPiece = new Piece(
+        state.active.kind,
+        state.active.rotation,
+        state.active.x,
+        Math.max(0, state.active.y - action.amount)
+      );
       const gameover = collides(boardWithPenalty, adjustedPiece);
 
       return { 

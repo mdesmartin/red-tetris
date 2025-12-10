@@ -1,5 +1,6 @@
 import { BOARD_COLS, BOARD_ROWS } from '../constants';
 import * as rules from '../rules';
+import { Piece } from '../types';
 
 describe('game rules', () => {
   const emptyBoard = () => Array.from({ length: BOARD_ROWS }, () => Array.from({ length: BOARD_COLS }, () => 0 as any));
@@ -7,23 +8,23 @@ describe('game rules', () => {
   test('collides returns true for out-of-bounds and overlaps', () => {
     const board = emptyBoard();
     // piece positioned so part of it is left of board => collides
-    const pieceLeft = { x: -1, y: 0, rotation: 0, kind: 'I' } as any;
+    const pieceLeft = new Piece('I', 0, -1, 0);
     expect(rules.collides(board, pieceLeft)).toBe(true);
 
     // piece positioned so it would overlap an occupied cell
-    const piece = { x: 0, y: 0, rotation: 0, kind: 'O' } as any;
+    const piece = new Piece('O', 0, 0, 0);
     // mark target cell occupied
     board[0][1] = 'X';
     expect(rules.collides(board, piece)).toBe(true);
 
     // piece positioned high above board (negative y) should not necessarily collide
-    const pieceHigh = { x: 0, y: -4, rotation: 0, kind: 'I' } as any;
+    const pieceHigh = new Piece('I', 0, 0, -4);
     expect(rules.collides(board, pieceHigh)).toBe(false);
   });
 
   test('move respects collisions and moves when possible', () => {
     const board = emptyBoard();
-    const p = { x: 0, y: 0, rotation: 0, kind: 'I' } as any;
+    const p = new Piece('I', 0, 0, 0);
 
     // move left should be blocked (out of bounds)
     const left = rules.move(board, p, 'left');
@@ -40,12 +41,12 @@ describe('game rules', () => {
 
   test('rotate returns same for O piece and rotates other pieces when space allows', () => {
     const board = emptyBoard();
-    const oPiece = { x: 0, y: 0, rotation: 0, kind: 'O' } as any;
+    const oPiece = new Piece('O', 0, 0, 0);
     const rotatedO = rules.rotate(board, oPiece, 'cw');
     // O piece must return exactly the same piece
     expect(rotatedO).toBe(oPiece);
 
-    const tPiece = { x: 3, y: 0, rotation: 0, kind: 'T' } as any;
+    const tPiece = new Piece('T', 0, 3, 0);
     const rotatedT = rules.rotate(board, tPiece, 'cw');
     expect(rotatedT.rotation).not.toBe(tPiece.rotation);
   });
@@ -53,7 +54,7 @@ describe('game rules', () => {
   test('rotate returns original when all kicks collide (out-of-bounds candidates)', () => {
     const board = emptyBoard();
     // place piece far left so any kick will keep it out-of-bounds and collides() will return true
-    const piece = { x: -10, y: 0, rotation: 0, kind: 'T' } as any;
+    const piece = new Piece('T', 0, -10, 0);
     const out = rules.rotate(board, piece, 'cw');
     // rotate should not be able to find a non-colliding candidate and therefore return the original piece
     expect(out).toBe(piece);
@@ -61,7 +62,7 @@ describe('game rules', () => {
 
   test('merge paints piece kind into board', () => {
     const board = emptyBoard();
-    const piece = { x: 0, y: 0, rotation: 0, kind: 'O' } as any;
+    const piece = new Piece('O', 0, 0, 0);
     const merged = rules.merge(board, piece);
     // O shape has blocks at (0,1),(0,2),(1,1),(1,2)
     expect(merged[0][1]).toBe('O');

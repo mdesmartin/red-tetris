@@ -1,4 +1,4 @@
-import type { Board, Piece } from './types.ts';
+import { Piece, type Board } from './types.ts';
 import { SHAPES, TETROMINO_SIZE } from './constants.ts';
 
 export function boardToCells(board: Board, activePiece: Piece): Board {

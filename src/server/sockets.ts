@@ -1,14 +1,22 @@
 import { Server } from 'socket.io';
 import { getRandomPieceArray } from './utils.ts';
-import type { Room, Spectrum, Penalty, ScoreUpdate } from '../shared/DTO.ts';
+import { Room, Player as SharedPlayer, type Spectrum, type Penalty, type ScoreUpdate } from '../shared/DTO.ts';
 import type { TetrominoKind } from '../client/game/types.ts';
 
-type Player = {
-  id: string, 
-  username: string,
-  currentRoom: string,
-  tetrominoIndex: number,
-  score: number
+class ServerPlayer {
+  id: string;
+  username: string;
+  currentRoom: string;
+  tetrominoIndex: number;
+  score: number;
+
+  constructor(id: string, username: string, currentRoom: string) {
+    this.id = id;
+    this.username = username;
+    this.currentRoom = currentRoom;
+    this.tetrominoIndex = 0;
+    this.score = 0;
+  }
 }
 
 type JoinRoomInput = {
@@ -30,7 +38,7 @@ type GameStartInput = {
 export function setSocks(io: Server) {
 
   let rooms: { [id: string]: Room } = {};
-  let players: { [id: string]: Player } = {}
+  let players: { [id: string]: ServerPlayer } = {}
   let tetrominos: { [roomId: string]: TetrominoKind[]} = {}
  
   io.on('connection', (socket: any) => {
@@ -65,26 +73,17 @@ export function setSocks(io: Server) {
     socket.on('roomJoin', ({ roomId, username }: JoinRoomInput) => {
       let room = rooms[roomId];
       if (!room) {
-          room = {
-              id : roomId,
-              round: 0,
-              host: socket.id,
-              inGame: false,
-              playersUsernames: [{username, socketId: socket.id}],
-              playersId: [socket.id],
-              playing: [socket.id],
-              hardcoreMode: false
-          }
+          room = new Room(roomId, socket.id, username);
           rooms[roomId] = room;
           tetrominos[roomId] = getRandomPieceArray();
-          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0, score: 0}
+          players[socket.id] = new ServerPlayer(socket.id, username, roomId);
       }
       else {
         if(!room.playersId.includes(socket.id)) {
           room.playersId.push(socket.id)
           room.playing.push(socket.id)
-          room.playersUsernames.push({username, socketId: socket.id})
-          players[socket.id] = { id: socket.id, currentRoom: roomId, username: username, tetrominoIndex: 0, score: 0}
+          room.playersUsernames.push(new SharedPlayer(username, socket.id))
+          players[socket.id] = new ServerPlayer(socket.id, username, roomId);
         }
       }
       for (let player of rooms[room.id].playersId) {
